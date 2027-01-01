@@ -317,7 +317,6 @@ with tab4:
     for title, body in reliability_items:
         with st.expander(title, expanded=True):
             st.markdown(body)
-
 with tab5:
     st.subheader(f"📉 Vállalati Létszám- és Leépítési Szimulátor ({selected_country})")
     st.info(f"**{country_data['culture_title']}:** {country_data['culture_desc']}")
@@ -340,23 +339,28 @@ with tab5:
     l1, l2, l3, l4 = st.columns(4)
     l1.metric("Tényleges leépítés (Kirúgás)", f"{laid_off_headcount} fő ({direct_layoff_rate*100:.0f}%)", f"{selected_country} munkajog szerint", delta_color="inverse")
     l2.metric("Létszámstop / Átképzés", f"{attrition_headcount} fő ({hiring_freeze_rate*100:.0f}%)", "Nem vesznek fel újat / belső átképzés", delta_color="off")
-l3.metric("Új AI-mérnöki / QA hely", f"+{new_ai_headcount} fő (+{new_ai_roles_rate*100:.0f}%)", "Agent-építés, auditálás, felügyelet")
-l4.metric("Nettó létszámváltozás", f"{net_headcount_change:+d} fő ({(net_headcount_change/team_size)*100:+.0f}%)", f"Végső csapat: {retained_headcount + new_ai_headcount} fő")
-fig_layoff = go.Figure(data=[
-go.Bar(name='Megmaradó csapat (AI-t használva)', x=['Létszám alakulása (fő)'], y=[retained_headcount], marker_color='#2c3e50'),
-go.Bar(name='Új AI-szakértői pozíciók', x=['Létszám alakulása (fő)'], y=[new_ai_headcount], marker_color='#27ae60'),
-go.Bar(name='Létszámstop / Átképzés', x=['Létszám alakulása (fő)'], y=[attrition_headcount], marker_color='#f39c12'),
-go.Bar(name='Tényleges leépítés (kirúgás)', x=['Létszám alakulása (fő)'], y=[laid_off_headcount], marker_color='#e74c3c'),
-])
-fig_layoff.update_layout(barmode='stack', height=360, yaxis_title="Munkavállalók száma (fő)")
-st.plotly_chart(fig_layoff, use_container_width=True)
-st.markdown("### 🌍 Országspecifikus elbocsátási és munkakultúra összehasonlítás")
-culture_cards = [
-("🇺🇸 USA — 'At-Will' azonnali elbocsátás", "Munkajogi keret: Azonnali, indoklás nélküli felmondási lehetőség és extrém magas tech-bérek. Vállalati reakció: Gyors, látványos leépítések a negyedéves profitcélokért, majd csendes visszavétel (re-hiring), amikor kiderülnek az AI korlátai."),
-("🇩🇪 Németország — Szigorú felmondásvédelem és Üzemi Tanács", "Munkajogi keret: Erős munkajog (Kündigungsschutz) és Üzemi Tanács (Betriebsrat). Vállalati reakció: A kirúgás túl drága és lassú; szinte csak létszámstoppal, nyugdíjazással és belső átképzéssel csökkentik a létszámot."),
-("🇸🇪 Svédország — Skandináv konszenzus és átképzés", "Munkajogi keret: 90% feletti szakszervezeti arány és állami-vállalati átképzési alapok (Trygghetsråden). Vállalati reakció: Nem utcára teszik az embereket, hanem magasabb hozzáadott értékű pozíciókba képzik át őket."),
-("🇭🇺 Magyarország — Alacsonyabb bérköltség és árérzékenység", "Munkajogi keret: Közepes felmondásvédelem, de a nyugat-európainál jóval alacsonyabb bérköltség. Vállalati reakció: Mivel a magyar bér alacsonyabb, a profittal növelt AI-ár kevésbé éri meg – főleg a pályakezdő felvételek lassulnak le, tömeges AI-kirúgás ritka.")
-]
-for c_title, c_text in culture_cards:
-with st.expander(c_title, expanded=True):
-st.markdown(c_text)
+    l3.metric("Új AI-mérnöki / QA hely", f"+{new_ai_headcount} fő (+{new_ai_roles_rate*100:.0f}%)", "Agent-építés, auditálás, felügyelet")
+    l4.metric("Nettó létszámváltozás", f"{net_headcount_change:+d} fő ({(net_headcount_change/team_size)*100:+.0f}%)", f"Végső csapat: {retained_headcount + new_ai_headcount} fő")
+
+    fig_layoff = go.Figure(data=[
+        go.Bar(name='Megmaradó csapat (AI-t használva)', x=['Létszám alakulása (fő)'], y=[retained_headcount], marker_color='#2c3e50'),
+        go.Bar(name='Új AI-szakértői pozíciók', x=['Létszám alakulása (fő)'], y=[new_ai_headcount], marker_color='#27ae60'),
+        go.Bar(name='Létszámstop / Átképzés', x=['Létszám alakulása (fő)'], y=[attrition_headcount], marker_color='#f39c12'),
+        go.Bar(name='Tényleges leépítés (kirúgás)', x=['Létszám alakulása (fő)'], y=[laid_off_headcount], marker_color='#e74c3c'),
+    ])
+    fig_layoff.update_layout(barmode='stack', height=360, yaxis_title="Munkavállalók száma (fő)")
+    st.plotly_chart(fig_layoff, use_container_width=True)
+
+    st.markdown("### 🌍 Országspecifikus elbocsátási és munkakultúra összehasonlítás")
+
+    culture_cards = [
+        ("🇺🇸 USA — 'At-Will' azonnali elbocsátás", "**Munkajogi keret:** Azonnali, indoklás nélküli felmondási lehetőség és extrém magas tech-bérek. **Vállalati reakció:** Gyors, látványos leépítések a negyedéves profitcélokért, majd csendes visszavétel (re-hiring), amikor kiderülnek az AI korlátai."),
+        ("🇩🇪 Németország — Szigorú felmondásvédelem és Üzemi Tanács", "**Munkajogi keret:** Erős munkajog (Kündigungsschutz) és Üzemi Tanács (Betriebsrat). **Vállalati reakció:** A kirúgás túl drága és lassú; szinte csak létszámstoppal, nyugdíjazással és belső átképzéssel csökkentik a létszámot."),
+        ("🇸🇪 Svédország — Skandináv konszenzus és átképzés", "**Munkajogi keret:** 90% feletti szakszervezeti arány és állami-vállalati átképzési alapok (Trygghetsråden). **Vállalati reakció:** Nem utcára teszik az embereket, hanem magasabb hozzáadott értékű pozíciókba képzik át őket."),
+        ("🇭🇺 Magyarország — Alacsonyabb bérköltség és árérzékenység", "**Munkajogi keret:** Közepes felmondásvédelem, de a nyugat-európainál jóval alacsonyabb bérköltség. **Vállalati reakció:** Mivel a magyar bér alacsonyabb, a profittal növelt AI-ár kevésbé éri meg – főleg a pályakezdő felvételek lassulnak le, tömeges AI-kirúgás ritka.")
+    ]
+
+    for c_title, c_text in culture_cards:
+        with st.expander(c_title, expanded=True):
+            st.markdown(c_text)
+
