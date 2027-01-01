@@ -338,19 +338,12 @@ with tab4:
     st.markdown("### 🌍 Országspecifikus elbocsátási és munkakultúra összehasonlítás")
 
     culture_cards = [
-        ("🇺🇸 USA — 'At-Will' azonnali elbocsátás",
-"Munkajogi keret: Azonnali, indoklás nélküli felmondási lehetőség és extrém magas tech-bérek.\n\n"
-"Vállalati reakció: Gyors, látványos leépítések a negyedéves profitcélokért, majd csendes visszavétel (re-hiring), amikor kiderülnek az AI korlátai."),
-("🇩🇪 Németország — Szigorú felmondásvédelem és Üzemi Tanács",
-"Munkajogi keret: Erős munkajog (Kündigungsschutz) és Üzemi Tanács (Betriebsrat).\n\n"
-"Vállalati reakció: A kirúgás túl drága és lassú; szinte csak létszámstoppal, nyugdíjazással és belső átképzéssel csökkentik a létszámot."),
-("🇸🇪 Svédország — Skandináv konszenzus és átképzés",
-"Munkajogi keret: 90% feletti szakszervezeti arány és állami-vállalati átképzési alapok (Trygghetsråden).\n\n"
-"Vállalati reakció: Nem utcára teszik az embereket, hanem magasabb hozzáadott értékű pozíciókba képzik át őket."),
-("🇭🇺 Magyarország — Alacsonyabb bérköltség és árérzékenység",
-"Munkajogi keret: Közepes felmondásvédelem, de a nyugat-európainál jóval alacsonyabb bérköltség.\n\n"
-"Vállalati reakció: Mivel a magyar bér alacsonyabb, a profittal növelt AI-ár kevésbé éri meg – főleg a pályakezdő felvételek lassulnak le, tömeges AI-kirúgás ritka.")
-]
-for c_title, c_text in culture_cards:
-with st.expander(c_title, expanded=True):
-st.markdown(c_text)
+        ("🇺🇸 USA — 'At-Will' azonnali elbocsátás", "**Munkajogi keret:** Azonnali, indoklás nélküli felmondási lehetőség és extrém magas tech-bérek. **Vállalati reakció:** Gyors, látványos leépítések a negyedéves profitcélokért, majd csendes visszavétel (re-hiring), amikor kiderülnek az AI korlátai."),
+        ("🇩🇪 Németország — Szigorú felmondásvédelem és Üzemi Tanács", "**Munkajogi keret:** Erős munkajog (Kündigungsschutz) és Üzemi Tanács (Betriebsrat). **Vállalati reakció:** A kirúgás túl drága és lassú; szinte csak létszámstoppal, nyugdíjazással és belső átképzéssel csökkentik a létszámot."),
+        ("🇸🇪 Svédország — Skandináv konszenzus és átképzés", "**Munkajogi keret:** 90% feletti szakszervezeti arány és állami-vállalati átképzési alapok (Trygghetsråden). **Vállalati reakció:** Nem utcára teszik az embereket, hanem magasabb hozzáadott értékű pozíciókba képzik át őket."),
+        ("🇭🇺 Magyarország — Alacsonyabb bérköltség és árérzékenység", "**Munkajogi keret:** Közepes felmondásvédelem, de a nyugat-európainál jóval alacsonyabb bérköltség. **Vállalati reakció:** Mivel a magyar bér alacsonyabb, a profittal növelt AI-ár kevésbé éri meg – főleg a pályakezdő felvételek lassulnak le, tömeges AI-kirúgás ritka.")
+    ]
+
+    for c_title, c_text in culture_cards:
+        with st.expander(c_title, expanded=True):
+            st.markdown(c_text)
