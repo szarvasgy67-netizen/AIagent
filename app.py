@@ -181,7 +181,7 @@ tab1, tab2, tab3, tab4 = st.tabs([
     "📊 1. Költség- és Kiváltási Kalkulátor",
     "🌍 2. Nemzetközi Összehasonlítás",
     "🎯 3. Adatmegbízhatóság & Hibahatárok",
-    "⚖️ 4. Hóhér vagy Áldozat? (Karrier-elemzés)"
+    "⚖️ 4. Hóhér vagy Áldozat? (Leépítési Szimulátor)"
 ])
 
 with tab1:
@@ -322,12 +322,75 @@ with tab3:
     )
 
 with tab4:
-    st.subheader("🎭 Miért nem lesz az AI-mérnökből sem 'hóhér', sem 'áldozat'?")
+    st.subheader("📉 Vállalati Létszám- és Leépítési Szimulátor (3–5 éves távlat)")
     st.markdown(
-        "Az AI-szakemberek körében gyakori a kettős szorongás: *'Ha jó agentet építek, elveszem mások munkáját; ha nem építek, az AI veszi el az enyémet.'* "
-        "A közgazdasági és mérnöki adatok alapján mindkét félelem túlzó:\n\n"
-        "1. **Jevons-paradoxon a szoftverfejlesztésben:** Amikor a gőzgép hatékonyabbá tette a szénhasználatot, a szénfogyasztás nem csökkent, hanem az egekbe szökött, mert mindenhol elkezdték használni. Ugyanez történik a kóddal: ha olcsóbb és gyorsabb szoftvert írni, a cégek nem felezik le az IT-csapatot, hanem **tízszer annyi szoftvert és belső automatizációt** építenek.\n"
-        "2. **A '80%-os fal' (Reliability Gap):** Az Anthropic Economic Index adatai szerint a komplex feladatoknál az AI megbízhatósága **66% körül** tetőzik. Egy 99,9%-os üzembiztonságot igénylő vállalati rendszerben a maradék 34% hiba elhárítása **több szenior mérnöki tudást igényel**, mint valaha.\n"
-        "3. **A szerepkör átalakulása (Kódíróból Rendszerépítő):** Nem a munka szűnik meg, hanem a szintaxis-gépelés. Az AI-szakértő nem 'hóhér', hanem **karmester**, aki megtervezi a korlátokat (guardrails), ellenőrzi a hallucinációkat és felelősséget vállal az üzleti logikáért.\n"
-        "4. **Az olcsó beetetés vége = Felértékelődő AI-mérnökök:** Amikor az AI-cégek lezárják a befektetői dotációt és árat emelnek (Uber/Netflix fordulat), a cégeknek égető szükségük lesz olyan mérnökökre, akik képesek optimalizálni a tokenfogyasztást és nyílt forráskódú modellekre váltani."
+        "Mennyi embert építenek le valójában a cégek az AI agentek miatt? Az **IMF, a Goldman Sachs és a World Economic Forum (WEF)** "
+        "makroökonómiai kutatásai alapján a nyers feladat-kiváltásnak csak a töredéke jelenik meg tényleges kirúgásként."
     )
+
+    team_size = st.slider("Szimulált vállalati csapat / részleg létszáma (fő):", min_value=10, max_value=1000, value=100, step=10)
+
+    # Makroökonómiai átváltás: a nettó feladat-kiváltásból mennyi lesz tényleges leépítés vs. bővülés/átképzés
+    # Ha az AI ára túl magas a helyi bérhez képest (negatív ROI), a cég nem épít le
+    economic_viability = 1.0 if net_company_gain > 0 else 0.25
+
+    direct_layoff_rate = min(0.35, net_substitution * 0.30 * economic_viability)       # Valós leépítés (kb. 4-20%)
+    hiring_freeze_rate = min(0.40, net_substitution * 0.45 * economic_viability)       # Nem vesznek fel újat a távozók helyére (csendes leépítés)
+    upskilled_kept_rate = max(0.20, 1.0 - direct_layoff_rate - hiring_freeze_rate)     # Megmaradó, AI-val felturbózott csapat
+    new_ai_roles_rate = net_substitution * 0.22                                        # Újonnan létrejövő AI-mérnöki / felügyeleti helyek
+
+    laid_off_headcount = round(team_size * direct_layoff_rate)
+    attrition_headcount = round(team_size * hiring_freeze_rate)
+    retained_headcount = team_size - laid_off_headcount - attrition_headcount
+    new_ai_headcount = round(team_size * new_ai_roles_rate)
+    net_headcount_change = new_ai_headcount - (laid_off_headcount + attrition_headcount)
+
+    l1, l2, l3, l4 = st.columns(4)
+    l1.metric("Tényleges leépítés (Kirúgás)", f"{laid_off_headcount} fő ({direct_layoff_rate*100:.0f}%)", "Közvetlen létszámcsökkentés", delta_color="inverse")
+    l2.metric("Létszámstop (Fluktuáció)", f"{attrition_headcount} fő ({hiring_freeze_rate*100:.0f}%)", "Távozók helyére nem vesznek fel újat", delta_color="off")
+    l3.metric("Új AI-mérnöki / felügyeleti hely", f"+{new_ai_headcount} fő (+{new_ai_roles_rate*100:.0f}%)", "AI architektúra, QA, auditálás")
+    l4.metric("Nettó létszámváltozás", f"{net_headcount_change:+d} fő ({(net_headcount_change/team_size)*100:+.0f}%)", f"Végső csapat: {retained_headcount + new_ai_headcount} fő")
+
+    fig_layoff = go.Figure(data=[
+go.Bar(name='Megmaradó csapat (AI-t használva)', x=['Létszám alakulása (fő)'], y=[retained_headcount], marker_color='#2c3e50'),
+go.Bar(name='Új AI-szakértői pozíciók', x=['Létszám alakulása (fő)'], y=[new_ai_headcount], marker_color='#27ae60'),
+go.Bar(name='Létszámstop (nem pótolt fluktuáció)', x=['Létszám alakulása (fő)'], y=[attrition_headcount], marker_color='#f39c12'),
+go.Bar(name='Tényleges leépítés (kirúgás)', x=['Létszám alakulása (fő)'], y=[laid_off_headcount], marker_color='#e74c3c'),
+])
+fig_layoff.update_layout(barmode='stack', height=380, yaxis_title="Munkavállalók száma (fő)")
+st.plotly_chart(fig_layoff, use_container_width=True)
+st.markdown("### 📊 Valószínűsíthető leépítési arányok munkakörönként (3–5 éves távlat)")
+layoff_table = [
+{
+"Munkakör": "1. Szintű Ügyfélszolgálat / Call Center",
+"Valószínűsíthető tényleges leépítés": "20% – 35%",
+"Létszámstop (nem vesznek fel újat)": "25% – 35%",
+"Mi történik a gyakorlatban?": "A rutin chat/hang alapú kérdéseket átveszi az AI, az emberek csak a bonyolult reklamációkat és VIP ügyfeleket kezelik."
+},
+{
+"Munkakör": "Adminisztráció / Back-office / Adatrögzítés",
+"Valószínűsíthető tényleges leépítés": "15% – 25%",
+"Létszámstop (nem vesznek fel újat)": "20% – 30%",
+"Mi történik a gyakorlatban?": "A számlafeldolgozás és adategyeztetés automatizálódik, a megmaradó munkatársak kivételkezelők és ellenőrök lesznek."
+},
+{
+"Munkakör": "Junior / Medior Szoftverfejlesztő",
+"Valószínűsíthető tényleges leépítés": "5% – 15%",
+"Létszámstop (nem vesznek fel újat)": "20% – 30%",
+"Mi történik a gyakorlatban?": "Ritka a tömeges kirúgás, inkább a pályakezdő felvételek lassulnak le, miközben a meglévő csapat sokkal több szoftvert szállít le."
+},
+{
+"Munkakör": "Szenior AI Mérnök / Rendszertervező",
+"Valószínűsíthető tényleges leépítés": "0% – 3% (Növekvő kereslet!)",
+"Létszámstop (nem vesznek fel újat)": "0% (+15–25% új pozíció)",
+"Mi történik a gyakorlatban?": "Ők építik, optimalizálják és felügyelik az agenteket. Minél több AI-t használ egy cég, annál nagyobb szüksége van rájuk."
+}
+]
+st.dataframe(pd.DataFrame(layoff_table), use_container_width=True, hide_index=True)
+st.markdown("---")
+st.subheader("🎭 Miért nem lesz az AI-mérnökből sem 'hóhér', sem 'áldozat'?")
+st.markdown(
+"1. Jevons-paradoxon a szoftverfejlesztésben: Ha olcsóbb és gyorsabb szoftvert írni, a cégek nem felezik le az IT-csapatot, hanem tízszer annyi szoftvert és belső automatizációt építenek.\n"
+"2. A '80%-os fal' (Reliability Gap): Az Anthropic Economic Index adatai szerint a komplex feladatoknál az AI megbízhatósága 66% körül tetőzik. A maradék 34% hiba elhárítása több szenior mérnöki tudást igényel, mint valaha.\n"
+"3. Az olcsó beetetés vége = Felértékelődő AI-mérnökök: Amikor az AI-cégek lezárják a befektetői dotációt és árat emelnek (Uber/Netflix fordulat), a cégeknek égető szükségük lesz olyan mérnökökre, akik képesek optimalizálni a tokenfogyasztást és nyílt forráskódú modellekre váltani."
+)
