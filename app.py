@@ -158,7 +158,6 @@ intensity_map = {
 }
 params = intensity_map[intensity]
 
-# 1. Fenntartható önköltség és piaci ár (Önköltség + 25-30% profit)
 monthly_tokens_m = role_data["daily_api_tokens_m"] * workdays * params["mult"]
 effective_api_value = monthly_tokens_m * 2.60
 
@@ -169,12 +168,10 @@ training_amortization = params["train_share"]
 true_anthropic_cost = energy_cost + hardware_inference_cost + training_amortization
 cost_error_margin = (energy_cost + hardware_inference_cost) * 0.15 + (training_amortization * 0.35)
 
-# Fenntartható vállalati ár = Önköltség + 25-30% elvárt profit
 sustainable_agent_price = true_anthropic_cost * (1 + profit_margin_pct / 100.0)
 provider_profit = sustainable_agent_price - true_anthropic_cost
 price_uncertainty = cost_error_margin * (1 + profit_margin_pct / 100.0)
 
-# 2. Munkavállalói kiváltás és vállalati megtakarítás
 net_substitution = params["net_sub"]
 sub_err = role_data["sub_uncertainty"]
 net_sub_min = max(0.05, net_substitution - sub_err)
@@ -187,6 +184,7 @@ saved_human_value = monthly_salary * net_substitution
 net_company_gain = saved_human_value - sustainable_agent_price
 roi_min = (monthly_salary * net_sub_min) - (sustainable_agent_price + price_uncertainty)
 roi_max = (monthly_salary * net_sub_max) - max(0, sustainable_agent_price - price_uncertainty)
+
 st.title("🤖 AI Agent Valóság-kalkulátor: Fenntartható Üzleti Modell")
 st.markdown(f"**Ország:** `{selected_country}` | **Munkakör:** `{selected_role}` | **Pánikkeltő ígéret:** *{role_data['panic_claim']}*")
 
@@ -199,46 +197,54 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "🎓 6. Miért aranyat ér a Mérnökinfós diploma?"
 ])
 
-    st.subheader("🎓 Miért NEM értéktelen a mérnökinformatikus diploma az AI-korszakban? (Üzenet a fiúknak)")
-    st.success(
-        "**A legfontosabb igazság:** Az AI nem a mérnököket teszi feleslegessé, hanem a *'szintaxis-gépelőket'* (akik csak favágó kódot másolnak StackOverflow-ról). "
-        "Minél több kódot generál az AI, annál nagyobb szükség van olyan mérnökökre, akik értik, **mi történik a motorháztető alatt**."
-    )
+with tab1:
+    col1, col2, col3, col4 = st.columns(4)
+    cost_display = f"${true_anthropic_cost:,.0f} (±${cost_error_margin:,.0f})" if show_confidence else f"${true_anthropic_cost:,.0f}/hó"
+    col1.metric("Gyártó teljes önköltsége", cost_display, "Áram + GPU + Tanítási amortizáció")
 
-    st.markdown("### 📊 Hogyan alakul át egy mérnökinformatikus munkája? (2022 vs. 2027+)")
-    fig_edu = go.Figure(data=[
-        go.Bar(name='2022 (AI előtt)', x=['Szintaxis és favágó kódírás', 'Rendszertervezés és architektúra', 'Hibakeresés, biztonság, auditálás', 'Üzleti probléma megértése'], y=[55, 20, 15, 10], marker_color='#95a5a6'),
-        go.Bar(name='2027+ (AI Agent korszak)', x=['Szintaxis és favágó kódírás', 'Rendszertervezés és architektúra', 'Hibakeresés, biztonság, auditálás', 'Üzleti probléma megértése'], y=[10, 35, 35, 20], marker_color='#2980b9'),
-    ])
-    fig_edu.update_layout(barmode='group', height=380, yaxis_title="Munkaidő megoszlása (%)", title="A mérnöki tudás súlypontjának eltolódása")
-    st.plotly_chart(fig_edu, use_container_width=True)
+    price_subtext = f"Önköltség + {profit_margin_pct}% profit (+${provider_profit:,.0f})"
+    col2.metric("Fenntartható piaci ár", f"${sustainable_agent_price:,.0f}/hó", price_subtext)
 
-    st.markdown("### 🛡️ 5 kőkemény érv, amiért a mérnökinfós diploma most értékelődik fel igazán:")
+    sub_display = f"{net_substitution*100:.0f}% ({net_sub_min*100:.0f}-{net_sub_max*100:.0f}%)" if show_confidence else f"{net_substitution*100:.0f}%"
+    col3.metric("Nettó munkakiváltás (8 órából)", sub_display, f"Napi {net_substitution*8:.1f} óra átlagos nyereség")
 
-    diploma_arguments = [
-        ("1. A '80%-os fal' és a mély hibakeresés (Debugging)",
-         "Az AI 10 másodperc alatt megír 500 sor kódot, de amikor egy éles rendszerben memóriaszivárgás, versenyhelyzet (race condition) vagy adatbázis-holtpont lép fel, az AI gyakran csak körbe-körbe hallucinál. Csak az tudja megtalálni és kijavítani a hibát, aki **tanult operációs rendszereket, hálózatokat, adatbázis-kezelést és algoritmuselméletet**."),
-        ("2. Rendszerarchitektúra és skálázhatóság (A 'Nagy Kép')",
-         "Egy AI agent kiválóan megír egy-egy függvényt vagy modult, de nem látja át, hogyan fog egy 50 mikroszolgáltatásból álló rendszer 100 000 egyidejű felhasználó alatt viselkedni, hol lesz a szűk keresztmetszet, és hogyan lehet **költséghatékonyan** üzemeltetni. Ezt a rendszerszemléletet adja a mérnöki képzés."),
-        ("3. Biztonság, adatvédelem és felelősség (Security & Compliance)",
-         "Az AI által generált kódok statisztikailag gyakrabban tartalmaznak biztonsági réseket (pl. SQL injection, hibás jogosultságkezelés). Egy banknál, egészségügyi cégnél vagy nagyvállalatnál **egy diplomás mérnöknek kell aláírnia és felelősséget vállalnia** azért, hogy a rendszer biztonságos és auditálható."),
-        ("4. A matematika és az AI belső működésének ismerete",
-         "Aki csak kész AI-eszközöket nyomkod (promptol), az bármikor lecserélhető. Aki viszont érti a **lineáris algebrát, valószínűségszámítást, gépi tanulást (ML) és adatstruktúrákat**, az képes saját modelleket finomhangolni, optimalizálni a tokenköltségeket, és felépíteni magát az AI-infrastruktúrát."),
-        ("5. A 'Vibe Coderek' bukása = A diplomás mérnökök aranykora",
-         "Most rengetegen dobnak össze AI-val tákolt, átláthatatlan ('spaghetti') alkalmazásokat, amiket senki nem ért. 1–2 éven belül ezek a rendszerek összeroppannak a saját súlyuk alatt, és **pont a diplomás mérnökinformatikusokat fogják aranyáron megfizetni**, hogy rendet tegyenek és újraépítsék őket.")
-    ]
+    roi_subtext = f"Sáv: ${roi_min:,.0f} .. ${roi_max:,.0f}/hó" if show_confidence else f"Kiváltott bér: ${saved_human_value:,.0f}"
+    col4.metric(f"Vállalati nettó ROI ({selected_country})", f"${net_company_gain:,.0f}/hó", roi_subtext)
 
-    for d_title, d_text in diploma_arguments:
-        with st.expander(d_title, expanded=True):
-            st.markdown(d_text)
+    st.markdown("---")
+    c1, c2 = st.columns(2)
 
-    st.info(
-        "**Útravaló a fiúknak az egyetemre:** Ne a programozási nyelvek szintaxisát magoljátok be (azt az AI tényleg tudja), hanem **értsétek meg az alapokat**: "
-        "hogyan működik a memória, a hálózat, az adatbázis, a biztonság és a matematika – és tanuljátok meg **irányítani az AI agenteket** úgy, mint egy építészmérnök a darukat!"
-    )
- a Mérnökinfós diploma?"
-])
+    with c1:
+        st.subheader("💸 Fenntartható Agent-ár felépítése (Önköltség + Profit)")
+        fig_cost = go.Figure(data=[
+            go.Bar(name='Áram és hűtés (±20%)', x=['Havi piaci ár'], y=[energy_cost], marker_color='#2ecc71'),
+            go.Bar(name='Szerver és GPU kopás (±15%)', x=['Havi piaci ár'], y=[hardware_inference_cost], marker_color='#3498db'),
+            go.Bar(name='Modelltanítás amortizáció (±35%)', x=['Havi piaci ár'], y=[training_amortization], marker_color='#e74c3c'),
+            go.Bar(
+                name=f'Gyártói elvárt profit ({profit_margin_pct}%)',
+                x=['Havi piaci ár'],
+                y=[provider_profit],
+                marker_color='#9b59b6',
+                error_y=dict(type='data', array=[price_uncertainty], visible=show_confidence, color='#2c3e50', thickness=2)
+            ),
+        ])
+        fig_cost.update_layout(barmode='stack', height=400, yaxis_title="USD / hó")
+        st.plotly_chart(fig_cost, use_container_width=True)
 
+    with c2:
+        st.subheader("⏱️ Egy 8 órás munkanap valós felosztása")
+        fig_work = go.Figure(data=[
+            go.Pie(
+                labels=['Nettó kiváltott munka (AI nyereség)', 'AI felügyelet, promptolás, code review', 'Továbbra is tisztán emberi munka'],
+                values=[net_substitution, supervision_overhead, pure_human_work],
+                hole=.4,
+                marker_colors=['#27ae60', '#f39c12', '#2c3e50']
+            )
+        ])
+        fig_work.update_layout(height=400)
+        st.plotly_chart(fig_work, use_container_width=True)
+
+    st.info(f"**Ország-specifikus helyzetkép ({selected_country}):** {country_data['context_note']}")
 
 with tab2:
     fte_agents_needed = 1.0 / net_substitution
@@ -343,21 +349,17 @@ with tab4:
     st.markdown("Minden egyes változó forrása, hibahatára és pontos tudományos indoklása teljes terjedelemben:")
 
     reliability_items = [
-        ("🟢 1. Nyers futtatási költség (Inference) — Hibahatár: ±15% (Tőzsdei tény)",
-         "**Mire alapozzuk:** Az Anthropic S-1/A tőzsdei beadványai (2026) és a SemiAnalysis független hardver-mérései alapján a kiszolgálási (inference) bruttó árrés 70–85% között mozog. A Prompt Caching 90%-kal csökkenti az ismétlődő bemeneti tokenek költségét, a felhős GPU/TPU bérleti díjak pedig pontosan visszafejthetők."),
-        ("🟢 2. Energiaköltség (Áram és hűtés) — Hibahatár: ±20% (Fizikai tény)",
-         "**Mire alapozzuk:** Az Nvidia H100/B200 és az AWS Trainium chipek névleges wattfogyasztása, az adatközpontok átlagos PUE-mutatója (~1.15, vagyis a hűtés +15% energiát visz el), valamint az amerikai ipari áramár (~$0.08–$0.10/kWh) alapján 1 millió token legenerálása ~0.8–1.2 kWh energiát igényel."),
-        ("🟡 3. Át nem hárított tanítási költség (Training) — Hibahatár: ±35% (Amortizációs becslés)",
-         "**Mire alapozzuk:** A Morningstar és az Epoch AI elemzései szerint egy csúcsmodell betanítása 500M–1B+ dollárba kerül, és az Anthropic infrastruktúra-kiadásainak ~74%-át viszi el. Ez fix tétel: az 1 felhasználóra jutó havi amortizáció attól függ, hány millió fizető ügyfél között oszlik el, mielőtt a modell 12–18 hónap alatt elavul."),
-        ("🟡 4. Munkakiváltási arány (15% – 65%) — Hibahatár: ±10–15% pont (Empirikus mérés)",
-         "**Mire alapozzuk:** A METR RCT kontrollált kísérletei, az Anthropic Economic Index (több millió munkafolyamat elemzése) és a vállalati GitHub Copilot / Cursor mérések alapján. Kezdő használóknál a hibakeresés miatt lassulás is mérhető, míg rutinos, párhuzamos agent-használatnál a nettó nyereség 35–45% körül tetőzik."),
-        ("🟣 5. Gyártói elvárt profitráta (+25–30%) — Pénzügyi sztenderd",
-         "**Mire alapozzuk:** Egyetlen tőzsdei vagy intézményi befektetőkkel rendelkező technológiai cég sem működhet tartósan önköltségen. A felhő- és AI-infrastruktúra cégektől elvárt fenntartható nettó üzemi árrés minimum 25–30%, így a komoly vállalatoknak ezzel az árral kell kalkulálniuk.")
+        ("🟢 1. Nyers futtatási költség (Inference) — Hibahatár: ±15% (Tőzsdei tény)", "**Mire alapozzuk:** Az Anthropic S-1/A tőzsdei beadványai (2026) és a SemiAnalysis független hardver-mérései alapján a kiszolgálási (inference) bruttó árrés 70–85% között mozog. A Prompt Caching 90%-kal csökkenti az ismétlődő bemeneti tokenek költségét, a felhős GPU/TPU bérleti díjak pedig pontosan visszafejthetők."),
+        ("🟢 2. Energiaköltség (Áram és hűtés) — Hibahatár: ±20% (Fizikai tény)", "**Mire alapozzuk:** Az Nvidia H100/B200 és az AWS Trainium chipek névleges wattfogyasztása, az adatközpontok átlagos PUE-mutatója (~1.15, vagyis a hűtés +15% energiát visz el), valamint az amerikai ipari áramár (~$0.08–$0.10/kWh) alapján 1 millió token legenerálása ~0.8–1.2 kWh energiát igényel."),
+        ("🟡 3. Át nem hárított tanítási költség (Training) — Hibahatár: ±35% (Amortizációs becslés)", "**Mire alapozzuk:** A Morningstar és az Epoch AI elemzései szerint egy csúcsmodell betanítása 500M–1B+ dollárba kerül, és az Anthropic infrastruktúra-kiadásainak ~74%-át viszi el. Ez fix tétel: az 1 felhasználóra jutó havi amortizáció attól függ, hány millió fizető ügyfél között oszlik el, mielőtt a modell 12–18 hónap alatt elavul."),
+        ("🟡 4. Munkakiváltási arány (15% – 65%) — Hibahatár: ±10–15% pont (Empirikus mérés)", "**Mire alapozzuk:** A METR RCT kontrollált kísérletei, az Anthropic Economic Index (több millió munkafolyamat elemzése) és a vállalati GitHub Copilot / Cursor mérések alapján. Kezdő használóknál a hibakeresés miatt lassulás is mérhető, míg rutinos, párhuzamos agent-használatnál a nettó nyereség 35–45% körül tetőzik."),
+        ("🟣 5. Gyártói elvárt profitráta (+25–30%) — Pénzügyi sztenderd", "**Mire alapozzuk:** Egyetlen tőzsdei vagy intézményi befektetőkkel rendelkező technológiai cég sem működhet tartósan önköltségen. A felhő- és AI-infrastruktúra cégektől elvárt fenntartható nettó üzemi árrés minimum 25–30%, így a komoly vállalatoknak ezzel az árral kell kalkulálniuk.")
     ]
 
     for title, body in reliability_items:
         with st.expander(title, expanded=True):
             st.markdown(body)
+
 with tab5:
     st.subheader(f"📉 Vállalati Létszám- és Leépítési Szimulátor ({selected_country})")
     st.info(f"**{country_data['culture_title']}:** {country_data['culture_desc']}")
@@ -420,6 +422,7 @@ with tab5:
     for c_title, c_text in culture_cards:
         with st.expander(c_title, expanded=True):
             st.markdown(c_text)
+
 with tab6:
     st.subheader("🎓 Miért NEM értéktelen a mérnökinformatikus diploma az AI-korszakban? (Üzenet a fiúknak)")
     st.success(
@@ -438,25 +441,16 @@ with tab6:
     st.markdown("### 🛡️ 5 kőkemény érv, amiért a mérnökinfós diploma most értékelődik fel igazán:")
 
     diploma_arguments = [
-        ("1. A '80%-os fal' és a mély hibakeresés (Debugging)",
-         "Az AI 10 másodperc alatt megír 500 sor kódot, de amikor egy éles rendszerben memóriaszivárgás, versenyhelyzet (race condition) vagy adatbázis-holtpont lép fel, az AI gyakran csak körbe-körbe hallucinál. Csak az tudja megtalálni és kijavítani a hibát, aki **tanult operációs rendszereket, hálózatokat, adatbázis-kezelést és algoritmuselméletet**."),
-        ("2. Rendszerarchitektúra és skálázhatóság (A 'Nagy Kép')",
-         "Egy AI agent kiválóan megír egy-egy függvényt vagy modult, de nem látja át, hogyan fog egy 50 mikroszolgáltatásból álló rendszer 100 000 egyidejű felhasználó alatt viselkedni, hol lesz a szűk keresztmetszet, és hogyan lehet **költséghatékonyan** üzemeltetni. Ezt a rendszerszemléletet adja a mérnöki képzés."),
-        ("3. Biztonság, adatvédelem és felelősség (Security & Compliance)",
-         "Az AI által generált kódok statisztikailag gyakrabban tartalmaznak biztonsági réseket (pl. SQL injection, hibás jogosultságkezelés). Egy banknál, egészségügyi cégnél vagy nagyvállalatnál **egy diplomás mérnöknek kell aláírnia és felelősséget vállalnia** azért, hogy a rendszer biztonságos és auditálható."),
-        ("4. A matematika és az AI belső működésének ismerete",
-         "Aki csak kész AI-eszközöket nyomkod (promptol), az bármikor lecserélhető. Aki viszont érti a **lineáris algebrát, valószínűségszámítást, gépi tanulást (ML) és adatstruktúrákat**, az képes saját modelleket finomhangolni, optimalizálni a tokenköltségeket, és felépíteni magát az AI-infrastruktúrát."),
-        ("5. A 'Vibe Coderek' bukása = A diplomás mérnökök aranykora",
-         "Most rengetegen dobnak össze AI-val tákolt, átláthatatlan ('spaghetti') alkalmazásokat, amiket senki nem ért. 1–2 éven belül ezek a rendszerek összeroppannak a saját súlyuk alatt, és **pont a diplomás mérnökinformatikusokat fogják aranyáron megfizetni**, hogy rendet tegyenek és újraépítsék őket.")
-    ]
-
-    for d_title, d_text in diploma_arguments:
-        with st.expander(d_title, expanded=True):
-            st.markdown(d_text)
-
-    st.info(
-        "**Útravaló a fiúknak az egyetemre:** Ne a programozási nyelvek szintaxisát magoljátok be (azt az AI tényleg tudja), hanem **értsétek meg az alapokat**: "
-        "hogyan működik a memória, a hálózat, az adatbázis, a biztonság és a matematika – és tanuljátok meg **irányítani az AI agenteket** úgy, mint egy építészmérnök a darukat!"
-    )
-
-
+        ("1. A '80%-os fal' és a mély hibakeresés (Debugging)", "Az AI 10 másodperc alatt megír 500 sor kódot, de amikor egy éles rendszerben memóriaszivárgás, versenyhelyzet (race condition) vagy adatbázis-holtpont lép fel, az AI gyakran csak körbe-körbe hallucinál. Csak az tudja megtalálni és kijavítani a hibát, aki **tanult operációs rendszereket, hálózatokat, adatbázis-kezelést és algoritmuselméletet**."),
+("2. Rendszerarchitektúra és skálázhatóság (A 'Nagy Kép')", "Egy AI agent kiválóan megír egy-egy függvényt vagy modult, de nem látja át, hogyan fog egy 50 mikroszolgáltatásból álló rendszer 100 000 egyidejű felhasználó alatt viselkedni, hol lesz a szűk keresztmetszet, és hogyan lehet költséghatékonyan üzemeltetni. Ezt a rendszerszemléletet adja a mérnöki képzés."),
+("3. Biztonság, adatvédelem és felelősség (Security & Compliance)", "Az AI által generált kódok statisztikailag gyakrabban tartalmaznak biztonsági réseket (pl. SQL injection, hibás jogosultságkezelés). Egy banknál, egészségügyi cégnél vagy nagyvállalatnál egy diplomás mérnöknek kell aláírnia és felelősséget vállalnia azért, hogy a rendszer biztonságos és auditálható."),
+("4. A matematika és az AI belső működésének ismerete", "Aki csak kész AI-eszközöket nyomkod (promptol), az bármikor lecserélhető. Aki viszont érti a lineáris algebrát, valószínűségszámítást, gépi tanulást (ML) és adatstruktúrákat, az képes saját modelleket finomhangolni, optimalizálni a tokenköltségeket, és felépíteni magát az AI-infrastruktúrát."),
+("5. A 'Vibe Coderek' bukása = A diplomás mérnökök aranykora", "Most rengetegen dobnak össze AI-val tákolt, átláthatatlan ('spaghetti') alkalmazásokat, amiket senki nem ért. 1–2 éven belül ezek a rendszerek összeroppannak a saját súlyuk alatt, és pont a diplomás mérnökinformatikusokat fogják aranyáron megfizetni, hogy rendet tegyenek és újraépítsék őket.")
+]
+for d_title, d_text in diploma_arguments:
+with st.expander(d_title, expanded=True):
+st.markdown(d_text)
+st.info(
+"Útravaló a fiúknak az egyetemre: Ne a programozási nyelvek szintaxisát magoljátok be (azt az AI tényleg tudja), hanem értsétek meg az alapokat: "
+"hogyan működik a memória, a hálózat, az adatbázis, a biztonság és a matematika – és tanuljátok meg irányítani az AI agenteket úgy, mint egy építészmérnök a darukat!"
+)
