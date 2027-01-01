@@ -190,97 +190,114 @@ roi_max = (monthly_salary * net_sub_max) - max(0, sustainable_agent_price - pric
 st.title("🤖 AI Agent Valóság-kalkulátor: Fenntartható Üzleti Modell")
 st.markdown(f"**Ország:** `{selected_country}` | **Munkakör:** `{selected_role}` | **Pánikkeltő ígéret:** *{role_data['panic_claim']}*")
 
-tab1, tab2, tab3, tab4 = st.tabs([
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📊 1. Fenntartható Költség & ROI",
     "🌍 2. Nemzetközi Összehasonlítás",
-    "🎯 3. Adatmegbízhatóság & Források",
-    "⚖️ 4. Hóhér vagy Áldozat? (Leépítési Szimulátor)"
+    "🧩 3. '100 ember vs. 0,45 fő' Ellentmondás",
+    "🎯 4. Adatmegbízhatóság & Források",
+    "⚖️ 5. Hóhér vagy Áldozat? (Leépítés)"
 ])
 
-with tab1:
-    col1, col2, col3, col4 = st.columns(4)
-    
-    cost_display = f"${true_anthropic_cost:,.0f} (±${cost_error_margin:,.0f})" if show_confidence else f"${true_anthropic_cost:,.0f}/hó"
-    col1.metric("Gyártó teljes önköltsége", cost_display, "Áram + GPU + Tanítási amortizáció")
-    
-    price_subtext = f"Önköltség + {profit_margin_pct}% profit (+${provider_profit:,.0f})"
-    col2.metric("Fenntartható piaci ár", f"${sustainable_agent_price:,.0f}/hó", price_subtext)
-    
-    sub_display = f"{net_substitution*100:.0f}% ({net_sub_min*100:.0f}-{net_sub_max*100:.0f}%)" if show_confidence else f"{net_substitution*100:.0f}%"
-    col3.metric("Nettó munkakiváltás (8 órából)", sub_display, f"Napi {net_substitution*8:.1f} óra átlagos nyereség")
-    
-    roi_subtext = f"Sáv: ${roi_min:,.0f} .. ${roi_max:,.0f}/hó" if show_confidence else f"Kiváltott bér: ${saved_human_value:,.0f}"
-    col4.metric(
-        f"Vállalati nettó ROI ({selected_country})",
-        f"${net_company_gain:,.0f}/hó",
-        roi_subtext
-    )
-
-    st.markdown("---")
-    c1, c2 = st.columns(2)
-
-    with c1:
-        st.subheader("💸 Fenntartható Agent-ár felépítése (Önköltség + Profit)")
-        fig_cost = go.Figure(data=[
-            go.Bar(name='Áram és hűtés (±20%)', x=['Havi piaci ár'], y=[energy_cost], marker_color='#2ecc71'),
-            go.Bar(name='Szerver és GPU kopás (±15%)', x=['Havi piaci ár'], y=[hardware_inference_cost], marker_color='#3498db'),
-            go.Bar(name='Modelltanítás amortizáció (±35%)', x=['Havi piaci ár'], y=[training_amortization], marker_color='#e74c3c'),
-            go.Bar(
-                name=f'Gyártói elvárt profit ({profit_margin_pct}%)',
-                x=['Havi piaci ár'],
-                y=[provider_profit],
-                marker_color='#9b59b6',
-                error_y=dict(type='data', array=[price_uncertainty], visible=show_confidence, color='#2c3e50', thickness=2)
-            ),
-        ])
-        fig_cost.update_layout(barmode='stack', height=400, yaxis_title="USD / hó")
-        st.plotly_chart(fig_cost, use_container_width=True)
-
-    with c2:
-        st.subheader("⏱️ Egy 8 órás munkanap valós felosztása")
-        fig_work = go.Figure(data=[
-            go.Pie(
-                labels=['Nettó kiváltott munka (AI nyereség)', 'AI felügyelet, promptolás, code review', 'Továbbra is tisztán emberi munka'],
-                values=[net_substitution, supervision_overhead, pure_human_work],
-                hole=.4,
-                marker_colors=['#27ae60', '#f39c12', '#2c3e50']
-            )
-        ])
-        fig_work.update_layout(height=400)
-        st.plotly_chart(fig_work, use_container_width=True)
-
-    st.info(f"**Ország-specifikus helyzetkép ({selected_country}):** {country_data['context_note']}")
 
 with tab2:
-    st.subheader(f"🌍 Ugyanaz a fenntartható AI Agent 5 országban ({selected_role})")
-    st.markdown(f"Mivel a **${sustainable_agent_price:,.0f}/hó** fenntartható ár (önköltség + {profit_margin_pct}% profit) globálisan azonos, de a bérek eltérnek, teljesen más a vállalati megtérülés:")
+    fte_agents_needed = 1.0 / net_substitution
+    full_fte_agent_cost = sustainable_agent_price * fte_agents_needed
+
+    st.subheader(f"🌍 Nemzetközi Összehasonlítás: 1 teljes munkavállaló (100%) kiváltásának ára")
+    st.markdown(
+        f"**Jelenlegi hatékonyság ({selected_role}):** 1 db AI Agent a munkaidő **{net_substitution*100:.0f}%-át** váltja ki "
+        f"(napi {net_substitution*8:.1f} órát).\n\n"
+        f"Ez azt jelenti, hogy **1 teljes emberi munkakör (100% / 1.0 FTE) kiváltásához {fte_agents_needed:.1f} db párhuzamos AI Agentre van szükség**, "
+        f"aminek a fenntartható havi költsége **${full_fte_agent_cost:,.0f}/hó** (egyedi agent ár: ${sustainable_agent_price:,.0f}/hó)."
+    )
 
     comp_rows = []
     for c_name, c_info in COUNTRIES.items():
         sal = c_info["salaries"][selected_role]
-        saved = sal * net_substitution
-        net_roi = saved - sustainable_agent_price
+        saved_one_agent = sal * net_substitution
+        full_fte_saving = sal - full_fte_agent_cost
         comp_rows.append({
             "Ország": c_name,
-            "Teljes havi bérköltség": f"${sal:,.0f}",
-            "Kiváltott munkaerő értéke": f"${saved:,.0f}",
-            "Fenntartható Agent ár": f"${sustainable_agent_price:,.0f}",
-            "Vállalati nettó nyereség (ROI)": f"${net_roi:,.0f}",
-            "ROI szorzó": f"{(saved / sustainable_agent_price):.1f}x"
+            "Teljes havi bér (100%)": f"${sal:,.0f}",
+            f"Kiváltott bér (1 agent = {net_substitution*100:.0f}%)": f"${saved_one_agent:,.0f}",
+            "1 db Agent ára": f"${sustainable_agent_price:,.0f}",
+            "1 teljes ember (100%) kiváltási ára": f"${full_fte_agent_cost:,.0f}",
+            "Nettó megtakarítás (1 teljes főre)": f"${full_fte_saving:,.0f}"
         })
     st.dataframe(pd.DataFrame(comp_rows), use_container_width=True, hide_index=True)
 
     fig_comp = go.Figure()
     c_names = list(COUNTRIES.keys())
-    saved_vals = [COUNTRIES[c]["salaries"][selected_role] * net_substitution for c in c_names]
-    agent_vals = [sustainable_agent_price for _ in c_names]
+    full_salaries = [COUNTRIES[c]["salaries"][selected_role] for c in c_names]
+    fte_costs = [full_fte_agent_cost for _ in c_names]
 
-    fig_comp.add_trace(go.Bar(name='Kiváltott emberi munkabér értéke ($)', x=c_names, y=saved_vals, marker_color='#27ae60'))
-    fig_comp.add_trace(go.Bar(name='Fenntartható AI Agent ár ($)', x=c_names, y=agent_vals, marker_color='#e74c3c'))
-    fig_comp.update_layout(barmode='group', height=400, yaxis_title="USD / hó", title="Kiváltott bér vs. Fenntartható Agent költség")
+    fig_comp.add_trace(go.Bar(name='1 teljes emberi bérköltség (100% FTE)', x=c_names, y=full_salaries, marker_color='#2c3e50'))
+    fig_comp.add_trace(go.Bar(name=f'{fte_agents_needed:.1f} db AI Agent ára (100% kiváltáshoz)', x=c_names, y=fte_costs, marker_color='#e74c3c'))
+    fig_comp.update_layout(
+        barmode='group',
+        height=400,
+        yaxis_title="USD / hó",
+        title=f"1 teljes munkavállaló bére vs. 100%-os kiváltás AI-költsége ({net_substitution*100:.0f}%-os hatékonyságnál)"
+    )
     st.plotly_chart(fig_comp, use_container_width=True)
 
+    st.warning(
+        f"**A nagy felismerés:** Ha a munkakiváltási arány csak **{net_substitution*100:.0f}%**, akkor 1 teljes munkavállaló pótlása "
+        f"**${full_fte_agent_cost:,.0f}/hó** összegbe kerül a cégnek (önköltség + {profit_margin_pct}% profit mellett). "
+        f"Magyarországon egy junior/medior fejlesztő teljes bére **${COUNTRIES['🇭🇺 Magyarország']['salaries'][selected_role]:,.0f}/hó** – "
+        f"vagyis a profittal terhelt AI-ár mellett a megtérülés töredéke annak, mint amit az amerikai tech-média sugall!"
+    )
+
 with tab3:
+    st.subheader("🧩 Az Ellentmondás Feloldása: Hogyan vált ki a Klarna '700 embert', miközben 1 agent csak ~0,45 főt ér?")
+    st.markdown(
+        "A tech-média egyik legnagyobb csúsztatása, hogy összekeveri a **vízszintes tranzakciós skálázódást** (egyszerű ügyfélszolgálati chat) "
+        "a **függőleges, mély kontextusú szakmunkával** (szoftverfejlesztés, tervezés, elemzés)."
+    )
+
+    col_left, col_right = st.columns(2)
+    with col_left:
+        with st.expander("🚨 1. Esettanulmány: A 'Klarna-csapda' (Vízszintes skálázás)", expanded=True):
+            st.markdown(
+                "* **Független kérdések:** 10 000 ügyfél kérdezi meg egyszerre, hogy *'Hol van a csomagom?'*. A feladatok nem épülnek egymásra.\n"
+                "* **Nem 1 agent volt, hanem több ezer párhuzamos hívás:** A tokenköltség a kérések számával együtt nőtt.\n"
+                "* **Visszavételi hullám (Re-hiring):** A Klarna vezetése 2025-ben nyilvánosan elismerte, hogy a túlzott automatizáció miatt zuhant a minőség, ezért **újra élő embereket vettek fel**."
+            )
+
+    with col_right:
+        with st.expander("🧠 2. Mérnöki valóság: Miért csak ~0,45 fő? (Amdahl-törvény)", expanded=True):
+            st.markdown(
+                "* **Az emberi agy a szűk keresztmetszet:** Hiába ír meg az AI 1 000 sor kódot 10 másodperc alatt, **egy embernek el kell olvasnia és jóvá kell hagynia**.\n"
+                "* **Egymásra épülő lépések:** Egy szoftverben minden lépés az előzőre épül – egyetlen hiba az egész rendszert megállítja.\n"
+                "* **Felelősség hiánya:** Az AI nem vállal jogi vagy üzleti felelősséget, ezért mindig kell egy ember a volánnál."
+            )
+
+    st.markdown("---")
+    st.subheader("📐 Interaktív bizonyíték: A 'Hibaszorzódási Csapda' egy többlépéses Agentnél")
+    st.markdown("Próbáljátok ki a csúszkákkal, mi történik a megbízhatósággal, ha az AI agentnek több egymásra épülő lépést kell önállóan végrehajtania:")
+
+    s1, s2 = st.columns(2)
+    steps = s1.slider("Egymásra épülő agent-lépések száma:", min_value=1, max_value=20, value=10)
+    step_acc = s2.slider("Egyetlen lépés pontossága (%):", min_value=80, max_value=99, value=95) / 100.0
+
+    chain_success = (step_acc ** steps) * 100
+    st.metric(
+        f"Hibátlan végeredmény esélye {steps} lépés után:",
+        f"{chain_success:.1f}%",
+        f"Emberi beavatkozás / hibakeresés szükséges: {100 - chain_success:.1f}%-ban",
+        delta_color="inverse" if chain_success < 70 else "normal"
+    )
+
+    step_range = list(range(1, 21))
+    probs = [(step_acc ** x) * 100 for x in step_range]
+    fig_chain = go.Figure(data=[
+        go.Scatter(x=step_range, y=probs, mode='lines+markers', name='Sikerességi valószínűség (%)', line=dict(color='#e74c3c', width=3))
+    ])
+    fig_chain.add_vline(x=steps, line_dash="dash", line_color="black", annotation_text=f"Jelenlegi folyamat ({steps} lépés)")
+    fig_chain.update_layout(height=320, xaxis_title="Egymásra épülő lépések száma", yaxis_title="Hibátlan kimenet esélye (%)", yaxis_range=[0, 105])
+    st.plotly_chart(fig_chain, use_container_width=True)
+
+with tab4:
     st.subheader("🎯 Adatmegbízhatósági térkép: Mire alapozzuk a számokat?")
     st.markdown("Minden egyes változó forrása, hibahatára és pontos tudományos indoklása teljes terjedelemben:")
 
@@ -301,7 +318,7 @@ with tab3:
         with st.expander(title, expanded=True):
             st.markdown(body)
 
-with tab4:
+with tab5:
     st.subheader(f"📉 Vállalati Létszám- és Leépítési Szimulátor ({selected_country})")
     st.info(f"**{country_data['culture_title']}:** {country_data['culture_desc']}")
 
@@ -323,27 +340,23 @@ with tab4:
     l1, l2, l3, l4 = st.columns(4)
     l1.metric("Tényleges leépítés (Kirúgás)", f"{laid_off_headcount} fő ({direct_layoff_rate*100:.0f}%)", f"{selected_country} munkajog szerint", delta_color="inverse")
     l2.metric("Létszámstop / Átképzés", f"{attrition_headcount} fő ({hiring_freeze_rate*100:.0f}%)", "Nem vesznek fel újat / belső átképzés", delta_color="off")
-    l3.metric("Új AI-mérnöki / QA hely", f"+{new_ai_headcount} fő (+{new_ai_roles_rate*100:.0f}%)", "Agent-építés, auditálás, felügyelet")
-    l4.metric("Nettó létszámváltozás", f"{net_headcount_change:+d} fő ({(net_headcount_change/team_size)*100:+.0f}%)", f"Végső csapat: {retained_headcount + new_ai_headcount} fő")
-
-    fig_layoff = go.Figure(data=[
-        go.Bar(name='Megmaradó csapat (AI-t használva)', x=['Létszám alakulása (fő)'], y=[retained_headcount], marker_color='#2c3e50'),
-        go.Bar(name='Új AI-szakértői pozíciók', x=['Létszám alakulása (fő)'], y=[new_ai_headcount], marker_color='#27ae60'),
-        go.Bar(name='Létszámstop / Átképzés', x=['Létszám alakulása (fő)'], y=[attrition_headcount], marker_color='#f39c12'),
-        go.Bar(name='Tényleges leépítés (kirúgás)', x=['Létszám alakulása (fő)'], y=[laid_off_headcount], marker_color='#e74c3c'),
-    ])
-    fig_layoff.update_layout(barmode='stack', height=360, yaxis_title="Munkavállalók száma (fő)")
-    st.plotly_chart(fig_layoff, use_container_width=True)
-
-    st.markdown("### 🌍 Országspecifikus elbocsátási és munkakultúra összehasonlítás")
-
-    culture_cards = [
-        ("🇺🇸 USA — 'At-Will' azonnali elbocsátás", "**Munkajogi keret:** Azonnali, indoklás nélküli felmondási lehetőség és extrém magas tech-bérek. **Vállalati reakció:** Gyors, látványos leépítések a negyedéves profitcélokért, majd csendes visszavétel (re-hiring), amikor kiderülnek az AI korlátai."),
-        ("🇩🇪 Németország — Szigorú felmondásvédelem és Üzemi Tanács", "**Munkajogi keret:** Erős munkajog (Kündigungsschutz) és Üzemi Tanács (Betriebsrat). **Vállalati reakció:** A kirúgás túl drága és lassú; szinte csak létszámstoppal, nyugdíjazással és belső átképzéssel csökkentik a létszámot."),
-        ("🇸🇪 Svédország — Skandináv konszenzus és átképzés", "**Munkajogi keret:** 90% feletti szakszervezeti arány és állami-vállalati átképzési alapok (Trygghetsråden). **Vállalati reakció:** Nem utcára teszik az embereket, hanem magasabb hozzáadott értékű pozíciókba képzik át őket."),
-        ("🇭🇺 Magyarország — Alacsonyabb bérköltség és árérzékenység", "**Munkajogi keret:** Közepes felmondásvédelem, de a nyugat-európainál jóval alacsonyabb bérköltség. **Vállalati reakció:** Mivel a magyar bér alacsonyabb, a profittal növelt AI-ár kevésbé éri meg – főleg a pályakezdő felvételek lassulnak le, tömeges AI-kirúgás ritka.")
-    ]
-
-    for c_title, c_text in culture_cards:
-        with st.expander(c_title, expanded=True):
-            st.markdown(c_text)
+l3.metric("Új AI-mérnöki / QA hely", f"+{new_ai_headcount} fő (+{new_ai_roles_rate*100:.0f}%)", "Agent-építés, auditálás, felügyelet")
+l4.metric("Nettó létszámváltozás", f"{net_headcount_change:+d} fő ({(net_headcount_change/team_size)*100:+.0f}%)", f"Végső csapat: {retained_headcount + new_ai_headcount} fő")
+fig_layoff = go.Figure(data=[
+go.Bar(name='Megmaradó csapat (AI-t használva)', x=['Létszám alakulása (fő)'], y=[retained_headcount], marker_color='#2c3e50'),
+go.Bar(name='Új AI-szakértői pozíciók', x=['Létszám alakulása (fő)'], y=[new_ai_headcount], marker_color='#27ae60'),
+go.Bar(name='Létszámstop / Átképzés', x=['Létszám alakulása (fő)'], y=[attrition_headcount], marker_color='#f39c12'),
+go.Bar(name='Tényleges leépítés (kirúgás)', x=['Létszám alakulása (fő)'], y=[laid_off_headcount], marker_color='#e74c3c'),
+])
+fig_layoff.update_layout(barmode='stack', height=360, yaxis_title="Munkavállalók száma (fő)")
+st.plotly_chart(fig_layoff, use_container_width=True)
+st.markdown("### 🌍 Országspecifikus elbocsátási és munkakultúra összehasonlítás")
+culture_cards = [
+("🇺🇸 USA — 'At-Will' azonnali elbocsátás", "Munkajogi keret: Azonnali, indoklás nélküli felmondási lehetőség és extrém magas tech-bérek. Vállalati reakció: Gyors, látványos leépítések a negyedéves profitcélokért, majd csendes visszavétel (re-hiring), amikor kiderülnek az AI korlátai."),
+("🇩🇪 Németország — Szigorú felmondásvédelem és Üzemi Tanács", "Munkajogi keret: Erős munkajog (Kündigungsschutz) és Üzemi Tanács (Betriebsrat). Vállalati reakció: A kirúgás túl drága és lassú; szinte csak létszámstoppal, nyugdíjazással és belső átképzéssel csökkentik a létszámot."),
+("🇸🇪 Svédország — Skandináv konszenzus és átképzés", "Munkajogi keret: 90% feletti szakszervezeti arány és állami-vállalati átképzési alapok (Trygghetsråden). Vállalati reakció: Nem utcára teszik az embereket, hanem magasabb hozzáadott értékű pozíciókba képzik át őket."),
+("🇭🇺 Magyarország — Alacsonyabb bérköltség és árérzékenység", "Munkajogi keret: Közepes felmondásvédelem, de a nyugat-európainál jóval alacsonyabb bérköltség. Vállalati reakció: Mivel a magyar bér alacsonyabb, a profittal növelt AI-ár kevésbé éri meg – főleg a pályakezdő felvételek lassulnak le, tömeges AI-kirúgás ritka.")
+]
+for c_title, c_text in culture_cards:
+with st.expander(c_title, expanded=True):
+st.markdown(c_text)
