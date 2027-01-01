@@ -196,7 +196,9 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "🧩 3. '100 ember vs. 0,45 fő' Ellentmondás",
     "🎯 4. Adatmegbízhatóság & Források",
     "⚖️ 5. Hóhér vagy Áldozat? (Leépítés)",
-    "🎓 6. Miért ér aranyatwith tab6:
+    "🎓 6. Miért aranyat ér a Mérnökinfós diploma?"
+])
+
     st.subheader("🎓 Miért NEM értéktelen a mérnökinformatikus diploma az AI-korszakban? (Üzenet a fiúknak)")
     st.success(
         "**A legfontosabb igazság:** Az AI nem a mérnököket teszi feleslegessé, hanem a *'szintaxis-gépelőket'* (akik csak favágó kódot másolnak StackOverflow-ról). "
