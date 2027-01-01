@@ -12,10 +12,10 @@ st.set_page_config(
 ROLES = {
     "Junior / Medior Szoftverfejlesztő": {
         "gross_salary_usd": 4500,
-        "net_sub_low": 0.15,      # 15% nettó nyereség (napi 1-2 óra)
-        "net_sub_med": 0.30,      # 30% nettó nyereség (napi 4 óra)
-        "net_sub_high": 0.45,     # 45% nettó nyereség (csúcsra járatott, párhuzamos agentek)
-        "supervision_ratio": 0.20, # 20% emberi felügyelet / code review / promptolás
+        "net_sub_low": 0.15,
+        "net_sub_med": 0.30,
+        "net_sub_high": 0.45,
+        "supervision_ratio": 0.20,
         "daily_api_tokens_m": 4.5,
         "panic_claim": "90% (Teljes kiváltás 6 hónapon belül)"
     },
@@ -104,11 +104,9 @@ if "1. Jelenlegi" in market_phase:
     customer_price = params["sub_price"]
     price_label = "Befektetők által dotált előfizetés"
 elif "2. Uber/Netflix" in market_phase:
-    # A dotáció megszűnik, a gyártó 35% üzleti árrést tesz a teljes önköltségre
     customer_price = true_anthropic_cost * 1.35
     price_label = "Valós önköltség + 35% profitárrés"
 else:
-    # AWS modell: olcsóbb egységár, de 2.5x több komplex agent-fogyasztás + 30% árrés
     customer_price = (true_anthropic_cost * 2.2) * 1.30
     price_label = "Vállalati fogyasztásarányos (AWS-modell)"
 
@@ -126,14 +124,23 @@ net_company_gain = saved_human_value - customer_price
 st.title("🤖 AI Agent Valóság-kalkulátor: Pánik vs. Közgazdaságtan")
 st.markdown(f"**Vizsgált munkakör:** `{selected_role}` | **Pánikkeltő ígéret:** *{role_data['panic_claim']}*")
 
-tab1, tab2, tab3 = st.tabs(["📊 1. Költség- és Kiváltási Kalkulátor", "⚖️ 2. Hóhér vagy Áldozat? (Karrier-elemzés)", "📚 3. Tudományos Bizonyítékok & Források"])
+tab1, tab2, tab3 = st.tabs([
+    "📊 1. Költség- és Kiváltási Kalkulátor",
+    "⚖️ 2. Hóhér vagy Áldozat? (Karrier-elemzés)",
+    "📚 3. Tudományos Bizonyítékok & Források"
+])
 
 with tab1:
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Ügyfél által fizetett ár", f"${customer_price:,.0f}/hó", price_label)
     
     margin_text = f"+${provider_margin:,.0f} profit/hó" if provider_margin >= 0 else f"-${abs(provider_margin):,.0f} veszteség/hó"
-    col2.metric("Anthropic valós önköltsége", f"${true_anthropic_cost:,.0f}/hó", margin_text, delta_color="normal" if provider_margin >= 0 else "inverse")
+    col2.metric(
+        "Anthropic valós önköltsége",
+        f"${true_anthropic_cost:,.0f}/hó",
+        margin_text,
+        delta_color="normal" if provider_margin >= 0 else "inverse"
+    )
     
     col3.metric("Nettó munkakiváltás (8 órából)", f"{net_substitution*100:.0f}%", f"Napi {net_substitution*8:.1f} óra nettó nyereség")
     col4.metric("Vállalati nettó megtakarítás (ROI)", f"${net_company_gain:,.0f}/hó", f"Kiváltott bér: ${saved_human_value:,.0f}")
@@ -148,7 +155,12 @@ with tab1:
             go.Bar(name='Szerver és GPU kopás (Inference)', x=['Havi önköltség'], y=[hardware_inference_cost], marker_color='#3498db'),
             go.Bar(name='Modelltanítás amortizáció (Training)', x=['Havi önköltség'], y=[training_amortization], marker_color='#e74c3c'),
         ])
-        fig_cost.add_hline(y=customer_price, line_dash="dash", line_color="black", annotation_text=f"Ügyfél által fizetett ár (${customer_price:,.0f})")
+        fig_cost.add_hline(
+            y=customer_price,
+            line_dash="dash",
+            line_color="black",
+            annotation_text=f"Ügyfél által fizetett ár (${customer_price:,.0f})"
+        )
         fig_cost.update_layout(barmode='stack', height=400, yaxis_title="USD / hó")
         st.plotly_chart(fig_cost, use_container_width=True)
 
@@ -191,10 +203,10 @@ with tab3:
 
     * **1. Anthropic Inference vs. Training költségszerkezet:**
       * *Forrás:* **Anthropic S-1/A tőzsdei beadvány (2026)** és **Morningstar / SemiAnalysis elemzések**.
-* Adat: Az Anthropic kiszolgálási (inference) bruttó árrése 70–85% között mozog (a Prompt Caching 90%-kal csökkenti az ismétlődő bemeneti költséget). A modelltanítás (training) nagy fix tétel, amely a teljes aktív felhasználói bázisra leosztva jelenik meg az amortizációban.
-* 2. Termelékenységi és felügyeleti egyensúly:
+      * *Adat:* Az Anthropic kiszolgálási (inference) bruttó árrése **70–85%** között mozog (a Prompt Caching 90%-kal csökkenti az ismétlődő bemeneti költséget). A modelltanítás (training) nagy fix tétel, amely a teljes aktív felhasználói bázisra leosztva jelenik meg az amortizációban.
+    * **2. Termelékenységi és felügyeleti egyensúly:**
 * Forrás: METR RCT tanulmány (2025–2026), GitHub Copilot & Cursor vállalati mérések.
-* Adat: Kezdő AI-használóknál a tanulási görbe és hibakeresés miatt átmeneti lassulás is mérhető, míg rutinos, párhuzamos agent-használatnál a bruttó gyorsulás eléri a 60–65%-ot, amiből a kötelező emberi ellenőrzés (code review, architektúra) ~20%-ot visz el → ~45% nettó munkakiváltás.
+* Adat: Kezdő AI-használóknál a tanulási görbe és hibakeresés miatt átmeneti lassulás is mérhető, míg rutinos, párhuzamos agent-használatnál a bruttó gyorsulás eléri a 60–65%-ot, amiből a kötelező emberi ellenőrzés (code review, architektúra) ~20%-ot visz el -> ~45% nettó munkakiváltás.
 * 3. Automatizáció vs. Kiegészítés (Augmentation) aránya:
 * Forrás: Anthropic Economic Index.
 * Adat: Több millió valós munkafolyamat elemzése alapján a munkák 52–57%-ában az AI kiegészítő (augmentation) szerepben működik emberi irányítással, és a feladatok komplexitásának növekedésével a teljesen önálló AI-sikerességi ráta 66%-ra esik vissza.
@@ -202,10 +214,3 @@ with tab3:
 * Forrás: Nyilvános tőzsdei jelentések (Uber 2009–2024, Netflix 2011–2025, AWS 2006–2025).
 * Adat: A befektetői tőkével támogatott piacszerzést minden esetben a nyereségességi fordulat (áremelés, korlátok szigorítása vagy fogyasztásalapú skálázás) követi.
 """)
-
-### Mit próbáljatok ki együtt a fiaddal?
-Állítsátok a **Piaci fázis** választót az **„1. Jelenlegi beetetési periódus”**-ról a **„2. Uber/Netflix fordulat”**-ra: azonnal látszani fog a grafikonon, ahogy a fekete szaggatott vonal (az ügyfél által fizetett ár) felugrik a költségoszlop fölé, és még ekkor is **+\$1 600 feletti havi nettó nyereség** marad a vállalatnál – vagyis a technológia nem a munkaerő teljes kiirtására, hanem a hatékonyság növelésére van kalibrálva.
-
-<FollowUp>
-Szeretnéd, ha hozzáadnék még egy **„Forint (HUF) / Magyar piaci bérek”** gyorsgombot is a tetejére, vagy így már tökéletes a bemutatóhoz?
-</FollowUp>
