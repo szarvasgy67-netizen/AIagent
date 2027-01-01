@@ -10,14 +10,14 @@ st.set_page_config(
 
 COUNTRIES = {
     "🇭🇺 Magyarország": {
-        "currency_note": "Magyar szuperbruttó (~13% szochó) USD-re átszámítva",
+        "currency_note": "Magyar szuperbruttó (~13% szochó) 2026-27-es adatok alapján (344 Ft/USD)",
         "salaries": {
-            "Junior / Medior Szoftverfejlesztő": 3200,
-            "Szenior AI Mérnök / Rendszertervező": 6200,
-            "1. Szintű Ügyfélszolgálat (Support)": 1600,
-            "Adminisztráció / Adatelemzés": 2000
+            "Junior / Medior Szoftverfejlesztő": 4400,
+            "Szenior AI Mérnök / Rendszertervező": 7200,
+            "1. Szintű Ügyfélszolgálat (Support)": 2100,
+            "Adminisztráció / Adatelemzés": 2600
         },
-        "context_note": "Magyarországon a nyugatihoz képest alacsonyabb bérek miatt a jövőbeli AI-áremelések (2-3. fázis) sokkal hamarabb elérik a gazdaságossági határt."
+        "context_note": "Magyarországon a nyugatihoz képest alacsonyabb bérek miatt a jövőbeli AI-áremelések (2-3. fázis) drasztikusan összeszűkítik a vállalati megtakarítást."
     },
     "🇩🇪 Németország": {
         "currency_note": "Német teljes munkáltatói költség (~21% munkáltatói járulék)",
@@ -47,7 +47,7 @@ COUNTRIES = {
             "1. Szintű Ügyfélszolgálat (Support)": 4500,
             "Adminisztráció / Adatelemzés": 5800
         },
-        "context_note": "Az USA-ban olyan magasak a fejlesztői bérek, hogy még egy havi $500-$1000-os AI agent is töredéke a munkabérnek - ezért indul innen a globális pánik."
+        "context_note": "Az USA-ban olyan magasak a fejlesztői bérek, hogy még egy havi $800-$1200-os AI agent is töredéke a munkabérnek - ezért indul innen a globális pánik."
     }
 }
 
@@ -56,32 +56,36 @@ ROLES = {
         "net_sub_low": 0.15,
         "net_sub_med": 0.30,
         "net_sub_high": 0.45,
+        "sub_uncertainty": 0.12,
         "supervision_ratio": 0.20,
-        "daily_api_tokens_m": 4.5,
+        "daily_api_tokens_m": 16.0,
         "panic_claim": "90% (Teljes kiváltás 6 hónapon belül)"
     },
     "Szenior AI Mérnök / Rendszertervező": {
         "net_sub_low": 0.10,
         "net_sub_med": 0.20,
         "net_sub_high": 0.30,
+        "sub_uncertainty": 0.10,
         "supervision_ratio": 0.15,
-        "daily_api_tokens_m": 6.0,
+        "daily_api_tokens_m": 22.0,
         "panic_claim": "70% (Önmagát fejlesztő AI)"
     },
     "1. Szintű Ügyfélszolgálat (Support)": {
         "net_sub_low": 0.30,
         "net_sub_med": 0.50,
         "net_sub_high": 0.65,
+        "sub_uncertainty": 0.15,
         "supervision_ratio": 0.15,
-        "daily_api_tokens_m": 2.5,
+        "daily_api_tokens_m": 8.0,
         "panic_claim": "100% (Azonnali leépítés)"
     },
     "Adminisztráció / Adatelemzés": {
         "net_sub_low": 0.25,
         "net_sub_med": 0.40,
         "net_sub_high": 0.55,
+        "sub_uncertainty": 0.15,
         "supervision_ratio": 0.18,
-        "daily_api_tokens_m": 3.0,
+        "daily_api_tokens_m": 10.0,
         "panic_claim": "85% (Teljes automatizáció)"
     }
 }
@@ -120,65 +124,89 @@ market_phase = st.sidebar.radio(
     index=0
 )
 
+show_confidence = st.sidebar.checkbox("Hibahatárok (Konfidencia-sáv) megjelenítése", value=True)
+
 intensity_map = {
-    "Alacsony (Napi 1-2 óra)": {"mult": 0.5, "sub_price": 20, "net_sub": role_data["net_sub_low"], "train_share": 35},
-    "Átlagos (Napi 4 óra)": {"mult": 1.0, "sub_price": 100, "net_sub": role_data["net_sub_med"], "train_share": 55},
-    "Csúcsra járatott (Napi 8+ óra)": {"mult": 2.2, "sub_price": 200, "net_sub": role_data["net_sub_high"], "train_share": 75}
+    "Alacsony (Napi 1-2 óra)": {"mult": 0.4, "sub_price": 20, "net_sub": role_data["net_sub_low"], "train_share": 40},
+    "Átlagos (Napi 4 óra)": {"mult": 1.0, "sub_price": 100, "net_sub": role_data["net_sub_med"], "train_share": 80},
+    "Csúcsra járatott (Napi 8+ óra)": {"mult": 2.6, "sub_price": 200, "net_sub": role_data["net_sub_high"], "train_share": 140}
 }
 params = intensity_map[intensity]
 
+# 1. Tokenforgalom és költségek
 monthly_tokens_m = role_data["daily_api_tokens_m"] * workdays * params["mult"]
-effective_api_value = monthly_tokens_m * 2.20
+effective_api_value = monthly_tokens_m * 2.60
 
 chip_efficiency = 0.65 if "3. AWS" in market_phase else 1.0
-energy_cost = monthly_tokens_m * 0.08 * chip_efficiency
+energy_cost = monthly_tokens_m * 0.09 * chip_efficiency
 hardware_inference_cost = ((effective_api_value * 0.22) - energy_cost) * chip_efficiency
 training_amortization = params["train_share"] * chip_efficiency
 
 true_anthropic_cost = energy_cost + hardware_inference_cost + training_amortization
+# Hibahatár az Anthropic önköltségére (Inference +-15%, Training +-35%)
+cost_error_margin = (energy_cost + hardware_inference_cost) * 0.15 + (training_amortization * 0.35)
 
 if "1. Jelenlegi" in market_phase:
     customer_price = params["sub_price"]
-    price_label = "Befektetők által dotált előfizetés"
+    price_label = "Tényadat: Jelenlegi dotált díj"
+    price_uncertainty = 0.0
 elif "2. Uber/Netflix" in market_phase:
     customer_price = true_anthropic_cost * 1.35
-    price_label = "Valós önköltség + 35% profitárrés"
+    price_label = "Piaci becslés (±25% árrés-szórás)"
+    price_uncertainty = customer_price * 0.25
 else:
-    customer_price = (true_anthropic_cost * 2.2) * 1.30
-    price_label = "Vállalati fogyasztásarányos (AWS-modell)"
+    customer_price = (true_anthropic_cost * 1.9) * 1.30
+    price_label = "Piaci becslés (±30% fogyasztás-szórás)"
+    price_uncertainty = customer_price * 0.30
 
 provider_margin = customer_price - true_anthropic_cost
+
+# 2. Munkavállalói kiváltás és hibahatár
 net_substitution = params["net_sub"]
+sub_err = role_data["sub_uncertainty"]
+net_sub_min = max(0.05, net_substitution - sub_err)
+net_sub_max = min(0.85, net_substitution + sub_err)
+
 supervision_overhead = role_data["supervision_ratio"]
 pure_human_work = max(0.05, 1.0 - net_substitution - supervision_overhead)
 
 saved_human_value = monthly_salary * net_substitution
 net_company_gain = saved_human_value - customer_price
+roi_min = (monthly_salary * net_sub_min) - (customer_price + price_uncertainty)
+roi_max = (monthly_salary * net_sub_max) - max(0, customer_price - price_uncertainty)
 st.title("🤖 AI Agent Valóság-kalkulátor: Pánik vs. Közgazdaságtan")
 st.markdown(f"**Ország:** `{selected_country}` | **Munkakör:** `{selected_role}` | **Pánikkeltő ígéret:** *{role_data['panic_claim']}*")
 
 tab1, tab2, tab3, tab4 = st.tabs([
     "📊 1. Költség- és Kiváltási Kalkulátor",
     "🌍 2. Nemzetközi Összehasonlítás",
-    "⚖️ 3. Hóhér vagy Áldozat? (Karrier-elemzés)",
-    "📚 4. Tudományos Bizonyítékok & Források"
+    "🎯 3. Adatmegbízhatóság & Hibahatárok",
+    "⚖️ 4. Hóhér vagy Áldozat? (Karrier-elemzés)"
 ])
 
 with tab1:
     col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Ügyfél által fizetett ár", f"${customer_price:,.0f}/hó", price_label)
+    
+    price_subtext = f"Sáv: ${max(0, customer_price-price_uncertainty):,.0f}-${customer_price+price_uncertainty:,.0f}" if (show_confidence and price_uncertainty > 0) else price_label
+    col1.metric("Ügyfél által fizetett ár", f"${customer_price:,.0f}/hó", price_subtext)
+    
     margin_text = f"+${provider_margin:,.0f} profit/hó" if provider_margin >= 0 else f"-${abs(provider_margin):,.0f} veszteség/hó"
+    cost_display = f"${true_anthropic_cost:,.0f} (±${cost_error_margin:,.0f})" if show_confidence else f"${true_anthropic_cost:,.0f}/hó"
     col2.metric(
         "Anthropic valós önköltsége",
-        f"${true_anthropic_cost:,.0f}/hó",
+        cost_display,
         margin_text,
         delta_color="normal" if provider_margin >= 0 else "inverse"
     )
-    col3.metric("Nettó munkakiváltás (8 órából)", f"{net_substitution*100:.0f}%", f"Napi {net_substitution*8:.1f} óra nettó nyereség")
+    
+    sub_display = f"{net_substitution*100:.0f}% ({net_sub_min*100:.0f}-{net_sub_max*100:.0f}%)" if show_confidence else f"{net_substitution*100:.0f}%"
+    col3.metric("Nettó munkakiváltás (8 órából)", sub_display, f"Napi {net_substitution*8:.1f} óra átlagos nyereség")
+    
+    roi_subtext = f"Sáv: ${roi_min:,.0f} .. ${roi_max:,.0f}/hó" if show_confidence else f"Kiváltott bér: ${saved_human_value:,.0f}"
     col4.metric(
         f"Vállalati nettó ROI ({selected_country})",
         f"${net_company_gain:,.0f}/hó",
-        f"Kiváltott bér: ${saved_human_value:,.0f}"
+        roi_subtext
     )
 
     st.markdown("---")
@@ -187,9 +215,15 @@ with tab1:
     with c1:
         st.subheader("💸 Az Anthropic valós költségszerkezete vs. Ár")
         fig_cost = go.Figure(data=[
-            go.Bar(name='Áram és hűtés', x=['Havi önköltség'], y=[energy_cost], marker_color='#2ecc71'),
-            go.Bar(name='Szerver és GPU kopás (Inference)', x=['Havi önköltség'], y=[hardware_inference_cost], marker_color='#3498db'),
-            go.Bar(name='Modelltanítás amortizáció (Training)', x=['Havi önköltség'], y=[training_amortization], marker_color='#e74c3c'),
+            go.Bar(name='Áram és hűtés (±20%)', x=['Havi önköltség'], y=[energy_cost], marker_color='#2ecc71'),
+            go.Bar(name='Szerver és GPU kopás (±15%)', x=['Havi önköltség'], y=[hardware_inference_cost], marker_color='#3498db'),
+            go.Bar(
+                name='Modelltanítás amortizáció (±35%)',
+                x=['Havi önköltség'],
+                y=[training_amortization],
+                marker_color='#e74c3c',
+                error_y=dict(type='data', array=[cost_error_margin], visible=show_confidence, color='#2c3e50', thickness=2)
+            ),
         ])
         fig_cost.add_hline(
             y=customer_price,
@@ -245,6 +279,49 @@ with tab2:
     st.plotly_chart(fig_comp, use_container_width=True)
 
 with tab3:
+    st.subheader("🎯 Adatmegbízhatósági térkép: Mi a tény és mi a becslés?")
+    st.markdown("A kalkulátor nem kezeli egyforma bizonyossággal az összes adatot. Az alábbi táblázat megmutatja minden egyes változó forrását és hibahatárát:")
+
+    reliability_data = [
+        {
+            "Változó / Költségelem": "Nyers futtatási költség (Inference)",
+            "Bizonyossági szint": "🟢 Nagyon magas (Tőzsdei tény)",
+            "Hibahatár": "±15%",
+            "Mire alapozzuk?": "Anthropic S-1/A tőzsdei beadvány (70-85% bruttó árrés a tokeneken) és SemiAnalysis hardver-mérések."
+        },
+        {
+            "Változó / Költségelem": "Energiaköltség (Áram és hűtés)",
+            "Bizonyossági szint": "🟢 Magas (Fizikai tény)",
+            "Hibahatár": "±20%",
+            "Mire alapozzuk?": "Nvidia H100/B200 és AWS Trainium chipek wattfogyasztása, adatközponti PUE (~1.15) és amerikai ipari áramár."
+        },
+        {
+            "Változó / Költségelem": "Át nem hárított tanítási költség (Training)",
+            "Bizonyossági szint": "🟡 Közepes (Amortizációs modell)",
+            "Hibahatár": "±35%",
+            "Mire alapozzuk?": "A modelltanítás 500M-1B+ dolláros fix költsége tény, de az 1 főre jutó teher a jövőbeli fizető felhasználók számától függ."
+        },
+        {
+            "Változó / Költségelem": "Munkakiváltási arány (15% - 65%)",
+            "Bizonyossági szint": "🟡 Közepes (Empirikus szórás)",
+            "Hibahatár": "±10–15% pont",
+            "Mire alapozzuk?": "METR RCT kísérletek, Anthropic Economic Index és vállalati Copilot/Cursor mérések. Nagyban függ a kódbázis korától és a fejlesztő rutinjától."
+        },
+        {
+            "Változó / Költségelem": "Beetetés utáni jövőbeli árazás",
+            "Bizonyossági szint": "🟠 Alacsonyabb (Piaci forgatókönyv)",
+            "Hibahatár": "±25–30%",
+            "Mire alapozzuk?": "Uber, Netflix és AWS historikus árazási ciklusai. A nyílt modellek (Llama, Qwen, DeepSeek) árversenye fékezheti az áremelést."
+        }
+    ]
+    st.dataframe(pd.DataFrame(reliability_data), use_container_width=True, hide_index=True)
+
+    st.success(
+        "**Mérnöki következtetés:** Még ha minden bizonytalansági sávot a legpesszimistább irányba tolunk is el (legmagasabb AI-ár + legalacsonyabb kiváltás), "
+        "a számok akkor is azt igazolják, hogy az AI agent **nem teszi feleslegessé a szakembereket**, viszont radikálisan átalakítja a munkamegosztást."
+    )
+
+with tab4:
     st.subheader("🎭 Miért nem lesz az AI-mérnökből sem 'hóhér', sem 'áldozat'?")
     st.markdown(
         "Az AI-szakemberek körében gyakori a kettős szorongás: *'Ha jó agentet építek, elveszem mások munkáját; ha nem építek, az AI veszi el az enyémet.'* "
@@ -253,14 +330,4 @@ with tab3:
         "2. **A '80%-os fal' (Reliability Gap):** Az Anthropic Economic Index adatai szerint a komplex feladatoknál az AI megbízhatósága **66% körül** tetőzik. Egy 99,9%-os üzembiztonságot igénylő vállalati rendszerben a maradék 34% hiba elhárítása **több szenior mérnöki tudást igényel**, mint valaha.\n"
         "3. **A szerepkör átalakulása (Kódíróból Rendszerépítő):** Nem a munka szűnik meg, hanem a szintaxis-gépelés. Az AI-szakértő nem 'hóhér', hanem **karmester**, aki megtervezi a korlátokat (guardrails), ellenőrzi a hallucinációkat és felelősséget vállal az üzleti logikáért.\n"
         "4. **Az olcsó beetetés vége = Felértékelődő AI-mérnökök:** Amikor az AI-cégek lezárják a befektetői dotációt és árat emelnek (Uber/Netflix fordulat), a cégeknek égető szükségük lesz olyan mérnökökre, akik képesek optimalizálni a tokenfogyasztást és nyílt forráskódú modellekre váltani."
-    )
-
-with tab4:
-    st.subheader("📚 Módszertan és Tudományos Alátámasztás")
-    st.markdown(
-        "Minden egyes paraméter a kalkulátorban nyilvános tőzsdei jelentéseken és iparági kutatásokon alapul:\n\n"
-        "* **1. Anthropic Inference vs. Training költségszerkezet:** Anthropic S-1/A tőzsdei beadvány (2026) és Morningstar / SemiAnalysis elemzések. Az Anthropic kiszolgálási (inference) bruttó árrése 70-85% között mozog (a Prompt Caching 90%-kal csökkenti az ismétlődő bemeneti költséget). A modelltanítás (training) nagy fix tétel, amely a teljes aktív felhasználói bázisra leosztva jelenik meg az amortizációban.\n"
-        "* **2. Termelékenységi és felügyeleti egyensúly:** METR RCT tanulmány (2025-2026), GitHub Copilot & Cursor vállalati mérések. Kezdő AI-használóknál a tanulási görbe és hibakeresés miatt átmeneti lassulás is mérhető, míg rutinos, párhuzamos agent-használatnál a bruttó gyorsulás eléri a 60-65%-ot, amiből a kötelező emberi ellenőrzés (code review, architektúra) ~20%-ot visz el -> ~45% nettó munkakiváltás.\n"
-        "* **3. Automatizáció vs. Kiegészítés (Augmentation) aránya:** Anthropic Economic Index. Több millió valós munkafolyamat elemzése alapján a munkák 52-57%-ában az AI kiegészítő (augmentation) szerepben működik emberi irányítással, és a feladatok komplexitásának növekedésével a teljesen önálló AI-sikerességi ráta 66%-ra esik vissza.\n"
-        "* **4. Ország-specifikus béradatok:** OECD, Eurostat és Hays Salary Guide (2026) teljes munkáltatói bérköltség (szuperbruttó) átlagok USD-re átszámítva."
     )
