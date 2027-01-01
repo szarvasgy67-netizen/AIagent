@@ -17,7 +17,11 @@ COUNTRIES = {
             "1. Szintű Ügyfélszolgálat (Support)": 2100,
             "Adminisztráció / Adatelemzés": 2600
         },
-        "context_note": "Magyarországon a nyugatihoz képest alacsonyabb bérek miatt a jövőbeli AI-áremelések (2-3. fázis) drasztikusan összeszűkítik a vállalati megtakarítást."
+        "layoff_factor": 0.65,
+        "freeze_factor": 1.10,
+        "culture_title": "Közép-európai árérzékeny modell (Magyarország)",
+        "culture_desc": "Mivel a magyar bérek alacsonyabbak a nyugat-európainál, a dráguló AI-költségek hamar elérik a megtérülési határt. A cégek ritkán rúgnak ki tömegesen emiatt; inkább nem vesznek fel új juniorokat, és a meglévő csapattal végeztetnek több munkát.",
+        "context_note": "Magyarországon a nyugatihoz képest alacsonyabb bérek miatt a 2027-2028-as AI-áremelések drasztikusan összeszűkítik a vállalati megtakarítást."
     },
     "🇩🇪 Németország": {
         "currency_note": "Német teljes munkáltatói költség (~21% munkáltatói járulék)",
@@ -27,7 +31,25 @@ COUNTRIES = {
             "1. Szintű Ügyfélszolgálat (Support)": 3400,
             "Adminisztráció / Adatelemzés": 4200
         },
+        "layoff_factor": 0.45,
+        "freeze_factor": 1.30,
+        "culture_title": "Erős munkajogi védelem és Üzemi Tanács (Németország)",
+        "culture_desc": "A német munkajog (Kündigungsschutz) és az üzemi tanácsok (Betriebsrat) miatt az AI miatti közvetlen kirúgás rendkívül drága és lassú. A cégek szinte kizárólag létszámstoppal, nyugdíjazással és belső átképzéssel alkalmazkodnak.",
         "context_note": "Németországban az erős munkajogi védelem és a magas szuperbruttó miatt az AI-t elsősorban létszámstopra és a szakemberhiány pótlására használják."
+    },
+    "🇸🇪 Svédország": {
+        "currency_note": "Svéd teljes munkáltatói költség (~31.4% arbetsgivaravgifter járulék)",
+        "salaries": {
+            "Junior / Medior Szoftverfejlesztő": 6300,
+            "Szenior AI Mérnök / Rendszertervező": 9800,
+            "1. Szintű Ügyfélszolgálat (Support)": 3600,
+            "Adminisztráció / Adatelemzés": 4300
+        },
+        "layoff_factor": 0.40,
+        "freeze_factor": 1.25,
+        "culture_title": "Skandináv konszenzus és állami átképzés (Svédország)",
+        "culture_desc": "Svédországban a 90% feletti szakszervezeti lefedettség és a 'Trygghetsråden' (állami-vállalati átképzési alapok) miatt a cégek nem utcára teszik az embereket, hanem magasabb hozzáadott értékű munkakörökbe képzik át őket, miközben az AI átveszi a rutint.",
+        "context_note": "Svédországban a magas munkáltatói járulékok miatt vonzó az automatizáció, de a skandináv munkakultúra az átképzést (reskilling) preferálja a leépítéssel szemben."
     },
     "🇳🇱 Hollandia": {
         "currency_note": "Holland teljes munkáltatói költség (vakációpénzzel és járulékokkal)",
@@ -37,6 +59,10 @@ COUNTRIES = {
             "1. Szintű Ügyfélszolgálat (Support)": 3500,
             "Adminisztráció / Adatelemzés": 4400
         },
+        "layoff_factor": 0.60,
+        "freeze_factor": 1.15,
+        "culture_title": "Rugalmas nyugat-európai hibrid modell (Hollandia)",
+        "culture_desc": "Hollandiában a határozott idejű szerződések és a külsős tanácsadók (ZZP) leépítésével rugalmasan csökkentik a létszámot, míg a belső állományt megtartják és AI-eszközökkel turbózzák fel.",
         "context_note": "Hollandiában a magas bérköltség és az angol nyelvű munkakörnyezet miatt gyors az AI-adaptáció, de a komplex rendszereknél itt is a szenior mérnökök a szűk keresztmetszet."
     },
     "🇺🇸 USA (Tech / Átlag)": {
@@ -47,6 +73,10 @@ COUNTRIES = {
             "1. Szintű Ügyfélszolgálat (Support)": 4500,
             "Adminisztráció / Adatelemzés": 5800
         },
+        "layoff_factor": 1.45,
+        "freeze_factor": 0.90,
+        "culture_title": "'At-Will' azonnali elbocsátás és tőzsdei nyomás (USA)",
+        "culture_desc": "Az USA-ban nincs felmondási védelem ('at-will employment'), a bérköltségek pedig extrém magasak. A tőzsdei cégek a negyedéves profitcélok miatt azonnal leépítenek, ha az AI papíron megtakarítást ígér - majd 1-2 év múlva csendben visszavesznek mérnököket a hibák javítására.",
         "context_note": "Az USA-ban olyan magasak a fejlesztői bérek, hogy még egy havi $800-$1200-os AI agent is töredéke a munkabérnek - ezért indul innen a globális pánik."
     }
 }
@@ -113,13 +143,13 @@ intensity = st.sidebar.select_slider(
 )
 
 st.sidebar.markdown("---")
-st.sidebar.subheader("📈 Piaci Fázis (Uber/Netflix/AWS modell)")
+st.sidebar.subheader("📈 Piaci Fázis & Időhorizont")
 market_phase = st.sidebar.radio(
     "Válassz piaci időszakot:",
     [
-        "1. Jelenlegi beetetési periódus (Befektetői dotáció)",
-        "2. Uber/Netflix fordulat (Dotáció vége, áremelés)",
-        "3. AWS érett fázis (Olcsóbb chip, vállalati skála)"
+        "1. Jelenlegi beetetési periódus (2025-2027)",
+        "2. Uber/Netflix fordulat (2027 vége - 2028: Áremelés)",
+        "3. AWS érett fázis (2029+: Vállalati skála)"
     ],
     index=0
 )
@@ -133,7 +163,6 @@ intensity_map = {
 }
 params = intensity_map[intensity]
 
-# 1. Tokenforgalom és költségek
 monthly_tokens_m = role_data["daily_api_tokens_m"] * workdays * params["mult"]
 effective_api_value = monthly_tokens_m * 2.60
 
@@ -143,7 +172,6 @@ hardware_inference_cost = ((effective_api_value * 0.22) - energy_cost) * chip_ef
 training_amortization = params["train_share"] * chip_efficiency
 
 true_anthropic_cost = energy_cost + hardware_inference_cost + training_amortization
-# Hibahatár az Anthropic önköltségére (Inference +-15%, Training +-35%)
 cost_error_margin = (energy_cost + hardware_inference_cost) * 0.15 + (training_amortization * 0.35)
 
 if "1. Jelenlegi" in market_phase:
@@ -161,7 +189,6 @@ else:
 
 provider_margin = customer_price - true_anthropic_cost
 
-# 2. Munkavállalói kiváltás és hibahatár
 net_substitution = params["net_sub"]
 sub_err = role_data["sub_uncertainty"]
 net_sub_min = max(0.05, net_substitution - sub_err)
@@ -180,7 +207,7 @@ st.markdown(f"**Ország:** `{selected_country}` | **Munkakör:** `{selected_role
 tab1, tab2, tab3, tab4 = st.tabs([
     "📊 1. Költség- és Kiváltási Kalkulátor",
     "🌍 2. Nemzetközi Összehasonlítás",
-    "🎯 3. Adatmegbízhatóság & Hibahatárok",
+    "🎯 3. Adatmegbízhatóság & Források",
     "⚖️ 4. Hóhér vagy Áldozat? (Leépítési Szimulátor)"
 ])
 
@@ -250,8 +277,8 @@ with tab1:
     st.info(f"**Ország-specifikus helyzetkép ({selected_country}):** {country_data['context_note']}")
 
 with tab2:
-    st.subheader(f"🌍 Ugyanaz az AI Agent 4 különböző országban ({selected_role})")
-    st.markdown("Mivel az AI számítási ára globálisan azonos (USD), de a bérek országonként eltérnek, teljesen más a megtérülés Budapesten, mint New Yorkban:")
+    st.subheader(f"🌍 Ugyanaz az AI Agent 5 különböző országban ({selected_role})")
+    st.markdown("Mivel az AI számítási ára globálisan azonos (USD), de a bérek országonként eltérnek, teljesen más a megtérülés Budapesten, Stockholmban vagy New Yorkban:")
 
     comp_rows = []
     for c_name, c_info in COUNTRIES.items():
@@ -264,7 +291,7 @@ with tab2:
             "Kiváltott munkaerő értéke": f"${saved:,.0f}",
             "AI Agent havi ára": f"${customer_price:,.0f}",
             "Vállalati nettó nyereség (ROI)": f"${net_roi:,.0f}",
-            "ROI (Megtérülési szorzó)": f"{(saved / customer_price):.1f}x"
+            "ROI szorzó": f"{(saved / customer_price):.1f}x"
         })
     st.dataframe(pd.DataFrame(comp_rows), use_container_width=True, hide_index=True)
 
@@ -280,117 +307,90 @@ with tab2:
 
 with tab3:
     st.subheader("🎯 Adatmegbízhatósági térkép: Mi a tény és mi a becslés?")
-    st.markdown("A kalkulátor nem kezeli egyforma bizonyossággal az összes adatot. Az alábbi táblázat megmutatja minden egyes változó forrását és hibahatárát:")
+    st.markdown("Itt látható minden egyes változó forrása, hibahatára és pontos tudományos indoklása (nem vágja le a szöveget):")
 
-    reliability_data = [
-        {
-            "Változó / Költségelem": "Nyers futtatási költség (Inference)",
-            "Bizonyossági szint": "🟢 Nagyon magas (Tőzsdei tény)",
-            "Hibahatár": "±15%",
-            "Mire alapozzuk?": "Anthropic S-1/A tőzsdei beadvány (70-85% bruttó árrés a tokeneken) és SemiAnalysis hardver-mérések."
-        },
-        {
-            "Változó / Költségelem": "Energiaköltség (Áram és hűtés)",
-            "Bizonyossági szint": "🟢 Magas (Fizikai tény)",
-            "Hibahatár": "±20%",
-            "Mire alapozzuk?": "Nvidia H100/B200 és AWS Trainium chipek wattfogyasztása, adatközponti PUE (~1.15) és amerikai ipari áramár."
-        },
-        {
-            "Változó / Költségelem": "Át nem hárított tanítási költség (Training)",
-            "Bizonyossági szint": "🟡 Közepes (Amortizációs modell)",
-            "Hibahatár": "±35%",
-            "Mire alapozzuk?": "A modelltanítás 500M-1B+ dolláros fix költsége tény, de az 1 főre jutó teher a jövőbeli fizető felhasználók számától függ."
-        },
-        {
-            "Változó / Költségelem": "Munkakiváltási arány (15% - 65%)",
-            "Bizonyossági szint": "🟡 Közepes (Empirikus szórás)",
-            "Hibahatár": "±10–15% pont",
-            "Mire alapozzuk?": "METR RCT kísérletek, Anthropic Economic Index és vállalati Copilot/Cursor mérések. Nagyban függ a kódbázis korától és a fejlesztő rutinjától."
-        },
-        {
-            "Változó / Költségelem": "Beetetés utáni jövőbeli árazás",
-            "Bizonyossági szint": "🟠 Alacsonyabb (Piaci forgatókönyv)",
-            "Hibahatár": "±25–30%",
-            "Mire alapozzuk?": "Uber, Netflix és AWS historikus árazási ciklusai. A nyílt modellek (Llama, Qwen, DeepSeek) árversenye fékezheti az áremelést."
-        }
+    reliability_items = [
+        ("🟢 1. Nyers futtatási költség (Inference) — Hibahatár: ±15% (Tőzsdei tény)",
+         "**Mire alapozzuk:** Az Anthropic S-1/A tőzsdei beadványai (2026) és a SemiAnalysis független hardver-mérései alapján a kiszolgálási (inference) bruttó árrés 70–85% között mozog. A Prompt Caching 90%-kal csökkenti az ismétlődő bemeneti tokenek költségét, a felhős GPU/TPU bérleti díjak pedig pontosan visszafejthetők."),
+        ("🟢 2. Energiaköltség (Áram és hűtés) — Hibahatár: ±20% (Fizikai tény)",
+         "**Mire alapozzuk:** Az Nvidia H100/B200 és az AWS Trainium chipek névleges wattfogyasztása, az adatközpontok átlagos PUE-mutatója (~1.15, vagyis a hűtés +15% energiát visz el), valamint az amerikai ipari áramár (~$0.08–$0.10/kWh) alapján 1 millió token legenerálása ~0.8–1.2 kWh energiát igényel."),
+        ("🟡 3. Át nem hárított tanítási költség (Training) — Hibahatár: ±35% (Amortizációs becslés)",
+         "**Mire alapozzuk:** A Morningstar és az Epoch AI elemzései szerint egy csúcsmodell betanítása 500M–1B+ dollárba kerül, és az Anthropic infrastruktúra-kiadásainak ~74%-át viszi el. Ez fix tétel: az 1 felhasználóra jutó havi amortizáció attól függ, hány millió fizető ügyfél között oszlik el, mielőtt a modell 12–18 hónap alatt elavul."),
+        ("🟡 4. Munkakiváltási arány (15% – 65%) — Hibahatár: ±10–15% pont (Empirikus mérés)",
+         "**Mire alapozzuk:** A METR RCT kontrollált kísérletei, az Anthropic Economic Index (több millió munkafolyamat elemzése) és a vállalati GitHub Copilot / Cursor mérések alapján. Kezdő használóknál a hibakeresés miatt lassulás is mérhető, míg rutinos, párhuzamos agent-használatnál a nettó nyereség 35–45% körül tetőzik."),
+        ("🟠 5. Beetetés utáni jövőbeli árazás — Hibahatár: ±25–30% (Piaci forgatókönyv)",
+         "**Mire alapozzuk:** Az Uber (2009–2023), a Netflix (2011–2023) és az AWS (2006–2020) historikus árazási ciklusaira. A befektetői tőkével dotált piacszerzést minden esetben profitrealizálás követi, bár a nyílt forráskódú modellek (Llama, Qwen, DeepSeek) árversenye fékezheti a drágulást.")
     ]
-    st.dataframe(pd.DataFrame(reliability_data), use_container_width=True, hide_index=True)
 
-    st.success(
-        "**Mérnöki következtetés:** Még ha minden bizonytalansági sávot a legpesszimistább irányba tolunk is el (legmagasabb AI-ár + legalacsonyabb kiváltás), "
-        "a számok akkor is azt igazolják, hogy az AI agent **nem teszi feleslegessé a szakembereket**, viszont radikálisan átalakítja a munkamegosztást."
-    )
+    for title, body in reliability_items:
+        with st.expander(title, expanded=True):
+            st.markdown(body)
 
 with tab4:
-    st.subheader("📉 Vállalati Létszám- és Leépítési Szimulátor (3–5 éves távlat)")
+    st.subheader(f"📉 Vállalati Létszám- és Leépítési Szimulátor ({selected_country})")
     st.markdown(
-        "Mennyi embert építenek le valójában a cégek az AI agentek miatt? Az **IMF, a Goldman Sachs és a World Economic Forum (WEF)** "
-        "makroökonómiai kutatásai alapján a nyers feladat-kiváltásnak csak a töredéke jelenik meg tényleges kirúgásként."
+        f"**Aktuális ország-profil:** {country_data['culture_title']} — *{country_data['culture_desc']}*"
     )
 
     team_size = st.slider("Szimulált vállalati csapat / részleg létszáma (fő):", min_value=10, max_value=1000, value=100, step=10)
 
-    # Makroökonómiai átváltás: a nettó feladat-kiváltásból mennyi lesz tényleges leépítés vs. bővülés/átképzés
-    # Ha az AI ára túl magas a helyi bérhez képest (negatív ROI), a cég nem épít le
+    # Gazdasági megtérülés + Ország-specifikus kirúgási kultúra
+    wage_ratio_factor = min(1.5, max(0.4, monthly_salary / 5000.0))
     economic_viability = 1.0 if net_company_gain > 0 else 0.25
 
-    direct_layoff_rate = min(0.35, net_substitution * 0.30 * economic_viability)       # Valós leépítés (kb. 4-20%)
-    hiring_freeze_rate = min(0.40, net_substitution * 0.45 * economic_viability)       # Nem vesznek fel újat a távozók helyére (csendes leépítés)
-    upskilled_kept_rate = max(0.20, 1.0 - direct_layoff_rate - hiring_freeze_rate)     # Megmaradó, AI-val felturbózott csapat
-    new_ai_roles_rate = net_substitution * 0.22                                        # Újonnan létrejövő AI-mérnöki / felügyeleti helyek
+    direct_layoff_rate = min(0.45, net_substitution * 0.28 * economic_viability * country_data["layoff_factor"] * wage_ratio_factor)
+    hiring_freeze_rate = min(0.45, net_substitution * 0.42 * economic_viability * country_data["freeze_factor"])
+    new_ai_roles_rate = net_substitution * 0.22
 
     laid_off_headcount = round(team_size * direct_layoff_rate)
     attrition_headcount = round(team_size * hiring_freeze_rate)
-    retained_headcount = team_size - laid_off_headcount - attrition_headcount
+    retained_headcount = max(0, team_size - laid_off_headcount - attrition_headcount)
     new_ai_headcount = round(team_size * new_ai_roles_rate)
     net_headcount_change = new_ai_headcount - (laid_off_headcount + attrition_headcount)
 
     l1, l2, l3, l4 = st.columns(4)
-    l1.metric("Tényleges leépítés (Kirúgás)", f"{laid_off_headcount} fő ({direct_layoff_rate*100:.0f}%)", "Közvetlen létszámcsökkentés", delta_color="inverse")
-    l2.metric("Létszámstop (Fluktuáció)", f"{attrition_headcount} fő ({hiring_freeze_rate*100:.0f}%)", "Távozók helyére nem vesznek fel újat", delta_color="off")
-    l3.metric("Új AI-mérnöki / felügyeleti hely", f"+{new_ai_headcount} fő (+{new_ai_roles_rate*100:.0f}%)", "AI architektúra, QA, auditálás")
+    l1.metric("Tényleges leépítés (Kirúgás)", f"{laid_off_headcount} fő ({direct_layoff_rate*100:.0f}%)", f"{selected_country} munkajog szerint", delta_color="inverse")
+    l2.metric("Létszámstop / Átképzés", f"{attrition_headcount} fő ({hiring_freeze_rate*100:.0f}%)", "Nem vesznek fel újat / belső átképzés", delta_color="off")
+    l3.metric("Új AI-mérnöki / QA hely", f"+{new_ai_headcount} fő (+{new_ai_roles_rate*100:.0f}%)", "Agent-építés, auditálás, felügyelet")
     l4.metric("Nettó létszámváltozás", f"{net_headcount_change:+d} fő ({(net_headcount_change/team_size)*100:+.0f}%)", f"Végső csapat: {retained_headcount + new_ai_headcount} fő")
 
     fig_layoff = go.Figure(data=[
-go.Bar(name='Megmaradó csapat (AI-t használva)', x=['Létszám alakulása (fő)'], y=[retained_headcount], marker_color='#2c3e50'),
-go.Bar(name='Új AI-szakértői pozíciók', x=['Létszám alakulása (fő)'], y=[new_ai_headcount], marker_color='#27ae60'),
-go.Bar(name='Létszámstop (nem pótolt fluktuáció)', x=['Létszám alakulása (fő)'], y=[attrition_headcount], marker_color='#f39c12'),
+        go.Bar(name='Megmaradó csapat (AI-t használva)', x=['Létszám alakulása (fő)'], y=[retained_headcount], marker_color='#2c3e50'),
+        go.Bar(name='Új AI-szakértői pozíciók', x=['Létszám alakulása (fő)'], y=[new_ai_headcount], marker_color='#27ae60'),
+        go.Bar(name='Létszámstop / Átképzés', x=['Létszám alakulása (fő)'], y=[attrition_headcount], marker_color='#f39c12'),
 go.Bar(name='Tényleges leépítés (kirúgás)', x=['Létszám alakulása (fő)'], y=[laid_off_headcount], marker_color='#e74c3c'),
 ])
-fig_layoff.update_layout(barmode='stack', height=380, yaxis_title="Munkavállalók száma (fő)")
+fig_layoff.update_layout(barmode='stack', height=360, yaxis_title="Munkavállalók száma (fő)")
 st.plotly_chart(fig_layoff, use_container_width=True)
-st.markdown("### 📊 Valószínűsíthető leépítési arányok munkakörönként (3–5 éves távlat)")
-layoff_table = [
+st.markdown("---")
+st.subheader("⏳ Mikor jön el az átárazás? (Mennyit kell 'kihúzniuk' a munkavállalóknak?)")
+st.markdown(
+"A pénzügyi elemzők (Morningstar, SemiAnalysis, Sequoia) konszenzusa szerint az AI-piac három szakaszra oszlik:\n\n"
+"* 1. Szakasz — Jelenleg (2025 – 2027 közepe): A 'Beetetési ablak'. Az AI-laborok évi több milliárd dollár befektetői tőkét égetnek el, hogy nyomott áron ($20–$200/hó) szoktassák rá a cégeket az agentekre. Ebben az időszakban a legnagyobb a pánik és a leépítési kísértés (főleg az USA-ban).\n"
+"* 2. Szakasz — Fordulópont (2027 vége – 2028): Az 'Átárazási sokk'. A kockázati tőke és a tőzsdei befektetők nyereséget követelnek (mint az Ubernél 2022–2023-ban). Megszűnnek a korlátlan csomagok, és bevezetik a valós, fogyasztásalapú vállalati árazást ($500–$1 200+/agent/hó). A munkavállalóknak tehát nagyjából 12–24 hónapot kell 'kihúzniuk', mire a cégvezetők szembesülnek a valódi számlával!\n"
+"* 3. Szakasz — Kijózanodás és Egyensúly (2029+): Hibrid csapatok. Miután kiderül, hogy az AI agent nem olcsó, és folyamatos mérnöki felügyeletet igényel, a cégek visszavesznek a túlzott automatizációból, és stabilizálódik a hibrid (ember + agent) munkamegosztás."
+)
+st.markdown("### 🌍 Országspecifikus elbocsátási és munkakultúra összehasonlítás")
+culture_table = [
 {
-"Munkakör": "1. Szintű Ügyfélszolgálat / Call Center",
-"Valószínűsíthető tényleges leépítés": "20% – 35%",
-"Létszámstop (nem vesznek fel újat)": "25% – 35%",
-"Mi történik a gyakorlatban?": "A rutin chat/hang alapú kérdéseket átveszi az AI, az emberek csak a bonyolult reklamációkat és VIP ügyfeleket kezelik."
+"Ország / Régió": "🇺🇸 USA",
+"Munkajogi keret": "'At-will' (azonnali, indoklás nélküli felmondás)",
+"Vállalati reakció az AI-ra": "Gyors, látványos leépítések a negyedéves profitcélokért, majd csendes visszavétel (re-hiring), amikor kiderülnek az AI korlátai."
 },
 {
-"Munkakör": "Adminisztráció / Back-office / Adatrögzítés",
-"Valószínűsíthető tényleges leépítés": "15% – 25%",
-"Létszámstop (nem vesznek fel újat)": "20% – 30%",
-"Mi történik a gyakorlatban?": "A számlafeldolgozás és adategyeztetés automatizálódik, a megmaradó munkatársak kivételkezelők és ellenőrök lesznek."
+"Ország / Régió": "🇩🇪 Németország",
+"Munkajogi keret": "Szigorú felmondásvédelem + Üzemi Tanács (Betriebsrat)",
+"Vállalati reakció az AI-ra": "A kirúgás túl drága és lassú; szinte csak létszámstoppal, nyugdíjazással és belső átképzéssel csökkentik a létszámot."
 },
 {
-"Munkakör": "Junior / Medior Szoftverfejlesztő",
-"Valószínűsíthető tényleges leépítés": "5% – 15%",
-"Létszámstop (nem vesznek fel újat)": "20% – 30%",
-"Mi történik a gyakorlatban?": "Ritka a tömeges kirúgás, inkább a pályakezdő felvételek lassulnak le, miközben a meglévő csapat sokkal több szoftvert szállít le."
+"Ország / Régió": "🇸🇪 Svédország",
+"Munkajogi keret": "90%+ szakszervezeti arány + Állami átképzési alapok",
+"Vállalati reakció az AI-ra": "Skandináv konszenzus: nem utcára teszik az embereket, hanem magasabb hozzáadott értékű pozíciókba képzik át őket."
 },
 {
-"Munkakör": "Szenior AI Mérnök / Rendszertervező",
-"Valószínűsíthető tényleges leépítés": "0% – 3% (Növekvő kereslet!)",
-"Létszámstop (nem vesznek fel újat)": "0% (+15–25% új pozíció)",
-"Mi történik a gyakorlatban?": "Ők építik, optimalizálják és felügyelik az agenteket. Minél több AI-t használ egy cég, annál nagyobb szüksége van rájuk."
+"Ország / Régió": "🇭🇺 Magyarország",
+"Munkajogi keret": "Közepes felmondásvédelem, alacsonyabb bérköltség",
+"Vállalati reakció az AI-ra": "Mivel a magyar bér alacsonyabb, a dráguló AI kevésbé éri meg – főleg a pályakezdő felvételek lassulnak le, tömeges AI-kirúgás ritka."
 }
 ]
-st.dataframe(pd.DataFrame(layoff_table), use_container_width=True, hide_index=True)
-st.markdown("---")
-st.subheader("🎭 Miért nem lesz az AI-mérnökből sem 'hóhér', sem 'áldozat'?")
-st.markdown(
-"1. Jevons-paradoxon a szoftverfejlesztésben: Ha olcsóbb és gyorsabb szoftvert írni, a cégek nem felezik le az IT-csapatot, hanem tízszer annyi szoftvert és belső automatizációt építenek.\n"
-"2. A '80%-os fal' (Reliability Gap): Az Anthropic Economic Index adatai szerint a komplex feladatoknál az AI megbízhatósága 66% körül tetőzik. A maradék 34% hiba elhárítása több szenior mérnöki tudást igényel, mint valaha.\n"
-"3. Az olcsó beetetés vége = Felértékelődő AI-mérnökök: Amikor az AI-cégek lezárják a befektetői dotációt és árat emelnek (Uber/Netflix fordulat), a cégeknek égető szükségük lesz olyan mérnökökre, akik képesek optimalizálni a tokenfogyasztást és nyílt forráskódú modellekre váltani."
-)
+st.dataframe(pd.DataFrame(culture_table), use_container_width=True, hide_index=True
