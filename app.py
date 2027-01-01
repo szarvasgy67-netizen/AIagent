@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 st.set_page_config(
-    page_title="AI Agent Valóság-kalkulátor (TCO & ROI)",
+    page_title="AI Agent Valóság-kalkulátor (Fenntartható TCO & ROI)",
     page_icon="🤖",
     layout="wide"
 )
@@ -20,8 +20,8 @@ COUNTRIES = {
         "layoff_factor": 0.65,
         "freeze_factor": 1.10,
         "culture_title": "Közép-európai árérzékeny modell (Magyarország)",
-        "culture_desc": "Mivel a magyar bérek alacsonyabbak a nyugat-európainál, a dráguló AI-költségek hamar elérik a megtérülési határt. A cégek ritkán rúgnak ki tömegesen emiatt; inkább nem vesznek fel új juniorokat, és a meglévő csapattal végeztetnek több munkát.",
-        "context_note": "Magyarországon a nyugatihoz képest alacsonyabb bérek miatt a 2027-2028-as AI-áremelések drasztikusan összeszűkítik a vállalati megtakarítást."
+        "culture_desc": "Mivel a magyar bérek alacsonyabbak a nyugat-európainál, a profittal növelt AI-költség hamar eléri a megtérülési határt. A cégek ritkán rúgnak ki tömegesen; inkább nem vesznek fel új juniorokat.",
+        "context_note": "Magyarországon a nyugatihoz képest alacsonyabb bérek miatt a profittal terhelt AI-ár drasztikusan összeszűkíti a vállalati megtakarítást."
     },
     "🇩🇪 Németország": {
         "currency_note": "Német teljes munkáltatói költség (~21% munkáltatói járulék)",
@@ -34,8 +34,8 @@ COUNTRIES = {
         "layoff_factor": 0.45,
         "freeze_factor": 1.30,
         "culture_title": "Erős munkajogi védelem és Üzemi Tanács (Németország)",
-        "culture_desc": "A német munkajog (Kündigungsschutz) és az üzemi tanácsok (Betriebsrat) miatt az AI miatti közvetlen kirúgás rendkívül drága és lassú. A cégek szinte kizárólag létszámstoppal, nyugdíjazással és belső átképzéssel alkalmazkodnak.",
-        "context_note": "Németországban az erős munkajogi védelem és a magas szuperbruttó miatt az AI-t elsősorban létszámstopra és a szakemberhiány pótlására használják."
+        "culture_desc": "A német munkajog (Kündigungsschutz) és az üzemi tanácsok (Betriebsrat) miatt az AI miatti közvetlen kirúgás drága és lassú. A cégek szinte kizárólag létszámstoppal és belső átképzéssel alkalmazkodnak.",
+        "context_note": "Németországban a magas szuperbruttó miatt még a profittal terhelt AI is megtérül, de a munkajog miatt ezt létszámstopra használják."
     },
     "🇸🇪 Svédország": {
         "currency_note": "Svéd teljes munkáltatói költség (~31.4% arbetsgivaravgifter járulék)",
@@ -48,8 +48,8 @@ COUNTRIES = {
         "layoff_factor": 0.40,
         "freeze_factor": 1.25,
         "culture_title": "Skandináv konszenzus és állami átképzés (Svédország)",
-        "culture_desc": "Svédországban a 90% feletti szakszervezeti lefedettség és a 'Trygghetsråden' (állami-vállalati átképzési alapok) miatt a cégek nem utcára teszik az embereket, hanem magasabb hozzáadott értékű munkakörökbe képzik át őket, miközben az AI átveszi a rutint.",
-        "context_note": "Svédországban a magas munkáltatói járulékok miatt vonzó az automatizáció, de a skandináv munkakultúra az átképzést (reskilling) preferálja a leépítéssel szemben."
+        "culture_desc": "Svédországban a 90% feletti szakszervezeti lefedettség és az állami-vállalati átképzési alapok miatt a cégek magasabb hozzáadott értékű pozíciókba képzik át az embereket.",
+        "context_note": "Svédországban a skandináv munkakultúra az átképzést (reskilling) preferálja az elbocsátással szemben."
     },
     "🇳🇱 Hollandia": {
         "currency_note": "Holland teljes munkáltatói költség (vakációpénzzel és járulékokkal)",
@@ -62,8 +62,8 @@ COUNTRIES = {
         "layoff_factor": 0.60,
         "freeze_factor": 1.15,
         "culture_title": "Rugalmas nyugat-európai hibrid modell (Hollandia)",
-        "culture_desc": "Hollandiában a határozott idejű szerződések és a külsős tanácsadók (ZZP) leépítésével rugalmasan csökkentik a létszámot, míg a belső állományt megtartják és AI-eszközökkel turbózzák fel.",
-        "context_note": "Hollandiában a magas bérköltség és az angol nyelvű munkakörnyezet miatt gyors az AI-adaptáció, de a komplex rendszereknél itt is a szenior mérnökök a szűk keresztmetszet."
+        "culture_desc": "Hollandiában a külsős tanácsadók (ZZP) és határozott szerződések leépítésével rugalmasan csökkentik a létszámot, míg a belső állományt megtartják.",
+        "context_note": "Hollandiában a magas bérköltség miatt a profittal növelt AI is erős megtérülést hoz, de a komplex rendszereknél a szenior mérnök a szűk keresztmetszet."
     },
     "🇺🇸 USA (Tech / Átlag)": {
         "currency_note": "Amerikai teljes bérköltség (juttatásokkal, egészségbiztosítással)",
@@ -76,8 +76,8 @@ COUNTRIES = {
         "layoff_factor": 1.45,
         "freeze_factor": 0.90,
         "culture_title": "'At-Will' azonnali elbocsátás és tőzsdei nyomás (USA)",
-        "culture_desc": "Az USA-ban nincs felmondási védelem ('at-will employment'), a bérköltségek pedig extrém magasak. A tőzsdei cégek a negyedéves profitcélok miatt azonnal leépítenek, ha az AI papíron megtakarítást ígér - majd 1-2 év múlva csendben visszavesznek mérnököket a hibák javítására.",
-        "context_note": "Az USA-ban olyan magasak a fejlesztői bérek, hogy még egy havi $800-$1200-os AI agent is töredéke a munkabérnek - ezért indul innen a globális pánik."
+        "culture_desc": "Az USA-ban nincs felmondási védelem ('at-will'), a bérköltségek pedig extrém magasak. A tőzsdei cégek azonnal leépítenek, majd később csendben visszavesznek mérnököket a hibák javítására.",
+        "context_note": "Az USA-ban olyan magasak a fejlesztői bérek, hogy még egy profittal terhelt AI agent is töredéke a munkabérnek."
     }
 }
 
@@ -143,52 +143,38 @@ intensity = st.sidebar.select_slider(
 )
 
 st.sidebar.markdown("---")
-st.sidebar.subheader("📈 Piaci Fázis & Időhorizont")
-market_phase = st.sidebar.radio(
-    "Válassz piaci időszakot:",
-    [
-        "1. Jelenlegi beetetési periódus (2025-2027)",
-        "2. Uber/Netflix fordulat (2027 vége - 2028: Áremelés)",
-        "3. AWS érett fázis (2029+: Vállalati skála)"
-    ],
-    index=0
+st.sidebar.subheader("💼 Gyártói Árazási Elvárás")
+profit_margin_pct = st.sidebar.slider(
+    "AI gyártó elvárt profitrátája (%):",
+    min_value=20, max_value=40, value=28, step=1,
+    help="A komoly cégek nem számolhatnak veszteséges diszkontárakkal: a teljes önköltségre +25-30% üzleti profitot kell számolni."
 )
-
 show_confidence = st.sidebar.checkbox("Hibahatárok (Konfidencia-sáv) megjelenítése", value=True)
 
 intensity_map = {
-    "Alacsony (Napi 1-2 óra)": {"mult": 0.4, "sub_price": 20, "net_sub": role_data["net_sub_low"], "train_share": 40},
-    "Átlagos (Napi 4 óra)": {"mult": 1.0, "sub_price": 100, "net_sub": role_data["net_sub_med"], "train_share": 80},
-    "Csúcsra járatott (Napi 8+ óra)": {"mult": 2.6, "sub_price": 200, "net_sub": role_data["net_sub_high"], "train_share": 140}
+    "Alacsony (Napi 1-2 óra)": {"mult": 0.4, "net_sub": role_data["net_sub_low"], "train_share": 40},
+    "Átlagos (Napi 4 óra)": {"mult": 1.0, "net_sub": role_data["net_sub_med"], "train_share": 80},
+    "Csúcsra járatott (Napi 8+ óra)": {"mult": 2.6, "net_sub": role_data["net_sub_high"], "train_share": 140}
 }
 params = intensity_map[intensity]
 
+# 1. Fenntartható önköltség és piaci ár (Önköltség + 25-30% profit)
 monthly_tokens_m = role_data["daily_api_tokens_m"] * workdays * params["mult"]
 effective_api_value = monthly_tokens_m * 2.60
 
-chip_efficiency = 0.65 if "3. AWS" in market_phase else 1.0
-energy_cost = monthly_tokens_m * 0.09 * chip_efficiency
-hardware_inference_cost = ((effective_api_value * 0.22) - energy_cost) * chip_efficiency
-training_amortization = params["train_share"] * chip_efficiency
+energy_cost = monthly_tokens_m * 0.09
+hardware_inference_cost = (effective_api_value * 0.22) - energy_cost
+training_amortization = params["train_share"]
 
 true_anthropic_cost = energy_cost + hardware_inference_cost + training_amortization
 cost_error_margin = (energy_cost + hardware_inference_cost) * 0.15 + (training_amortization * 0.35)
 
-if "1. Jelenlegi" in market_phase:
-    customer_price = params["sub_price"]
-    price_label = "Tényadat: Jelenlegi dotált díj"
-    price_uncertainty = 0.0
-elif "2. Uber/Netflix" in market_phase:
-    customer_price = true_anthropic_cost * 1.35
-    price_label = "Piaci becslés (±25% árrés-szórás)"
-    price_uncertainty = customer_price * 0.25
-else:
-    customer_price = (true_anthropic_cost * 1.9) * 1.30
-    price_label = "Piaci becslés (±30% fogyasztás-szórás)"
-    price_uncertainty = customer_price * 0.30
+# Fenntartható vállalati ár = Önköltség + 25-30% elvárt profit
+sustainable_agent_price = true_anthropic_cost * (1 + profit_margin_pct / 100.0)
+provider_profit = sustainable_agent_price - true_anthropic_cost
+price_uncertainty = cost_error_margin * (1 + profit_margin_pct / 100.0)
 
-provider_margin = customer_price - true_anthropic_cost
-
+# 2. Munkavállalói kiváltás és vállalati megtakarítás
 net_substitution = params["net_sub"]
 sub_err = role_data["sub_uncertainty"]
 net_sub_min = max(0.05, net_substitution - sub_err)
@@ -198,14 +184,14 @@ supervision_overhead = role_data["supervision_ratio"]
 pure_human_work = max(0.05, 1.0 - net_substitution - supervision_overhead)
 
 saved_human_value = monthly_salary * net_substitution
-net_company_gain = saved_human_value - customer_price
-roi_min = (monthly_salary * net_sub_min) - (customer_price + price_uncertainty)
-roi_max = (monthly_salary * net_sub_max) - max(0, customer_price - price_uncertainty)
-st.title("🤖 AI Agent Valóság-kalkulátor: Pánik vs. Közgazdaságtan")
+net_company_gain = saved_human_value - sustainable_agent_price
+roi_min = (monthly_salary * net_sub_min) - (sustainable_agent_price + price_uncertainty)
+roi_max = (monthly_salary * net_sub_max) - max(0, sustainable_agent_price - price_uncertainty)
+st.title("🤖 AI Agent Valóság-kalkulátor: Fenntartható Üzleti Modell")
 st.markdown(f"**Ország:** `{selected_country}` | **Munkakör:** `{selected_role}` | **Pánikkeltő ígéret:** *{role_data['panic_claim']}*")
 
 tab1, tab2, tab3, tab4 = st.tabs([
-    "📊 1. Költség- és Kiváltási Kalkulátor",
+    "📊 1. Fenntartható Költség & ROI",
     "🌍 2. Nemzetközi Összehasonlítás",
     "🎯 3. Adatmegbízhatóság & Források",
     "⚖️ 4. Hóhér vagy Áldozat? (Leépítési Szimulátor)"
@@ -214,17 +200,11 @@ tab1, tab2, tab3, tab4 = st.tabs([
 with tab1:
     col1, col2, col3, col4 = st.columns(4)
     
-    price_subtext = f"Sáv: ${max(0, customer_price-price_uncertainty):,.0f}-${customer_price+price_uncertainty:,.0f}" if (show_confidence and price_uncertainty > 0) else price_label
-    col1.metric("Ügyfél által fizetett ár", f"${customer_price:,.0f}/hó", price_subtext)
-    
-    margin_text = f"+${provider_margin:,.0f} profit/hó" if provider_margin >= 0 else f"-${abs(provider_margin):,.0f} veszteség/hó"
     cost_display = f"${true_anthropic_cost:,.0f} (±${cost_error_margin:,.0f})" if show_confidence else f"${true_anthropic_cost:,.0f}/hó"
-    col2.metric(
-        "Anthropic valós önköltsége",
-        cost_display,
-        margin_text,
-        delta_color="normal" if provider_margin >= 0 else "inverse"
-    )
+    col1.metric("Gyártó teljes önköltsége", cost_display, "Áram + GPU + Tanítási amortizáció")
+    
+    price_subtext = f"Önköltség + {profit_margin_pct}% profit (+${provider_profit:,.0f})"
+    col2.metric("Fenntartható piaci ár", f"${sustainable_agent_price:,.0f}/hó", price_subtext)
     
     sub_display = f"{net_substitution*100:.0f}% ({net_sub_min*100:.0f}-{net_sub_max*100:.0f}%)" if show_confidence else f"{net_substitution*100:.0f}%"
     col3.metric("Nettó munkakiváltás (8 órából)", sub_display, f"Napi {net_substitution*8:.1f} óra átlagos nyereség")
@@ -240,24 +220,19 @@ with tab1:
     c1, c2 = st.columns(2)
 
     with c1:
-        st.subheader("💸 Az Anthropic valós költségszerkezete vs. Ár")
+        st.subheader("💸 Fenntartható Agent-ár felépítése (Önköltség + Profit)")
         fig_cost = go.Figure(data=[
-            go.Bar(name='Áram és hűtés (±20%)', x=['Havi önköltség'], y=[energy_cost], marker_color='#2ecc71'),
-            go.Bar(name='Szerver és GPU kopás (±15%)', x=['Havi önköltség'], y=[hardware_inference_cost], marker_color='#3498db'),
+            go.Bar(name='Áram és hűtés (±20%)', x=['Havi piaci ár'], y=[energy_cost], marker_color='#2ecc71'),
+            go.Bar(name='Szerver és GPU kopás (±15%)', x=['Havi piaci ár'], y=[hardware_inference_cost], marker_color='#3498db'),
+            go.Bar(name='Modelltanítás amortizáció (±35%)', x=['Havi piaci ár'], y=[training_amortization], marker_color='#e74c3c'),
             go.Bar(
-                name='Modelltanítás amortizáció (±35%)',
-                x=['Havi önköltség'],
-                y=[training_amortization],
-                marker_color='#e74c3c',
-                error_y=dict(type='data', array=[cost_error_margin], visible=show_confidence, color='#2c3e50', thickness=2)
+                name=f'Gyártói elvárt profit ({profit_margin_pct}%)',
+                x=['Havi piaci ár'],
+                y=[provider_profit],
+                marker_color='#9b59b6',
+                error_y=dict(type='data', array=[price_uncertainty], visible=show_confidence, color='#2c3e50', thickness=2)
             ),
         ])
-        fig_cost.add_hline(
-            y=customer_price,
-            line_dash="dash",
-            line_color="black",
-            annotation_text=f"Ügyfél által fizetett ár (${customer_price:,.0f})"
-        )
         fig_cost.update_layout(barmode='stack', height=400, yaxis_title="USD / hó")
         st.plotly_chart(fig_cost, use_container_width=True)
 
@@ -277,37 +252,37 @@ with tab1:
     st.info(f"**Ország-specifikus helyzetkép ({selected_country}):** {country_data['context_note']}")
 
 with tab2:
-    st.subheader(f"🌍 Ugyanaz az AI Agent 5 különböző országban ({selected_role})")
-    st.markdown("Mivel az AI számítási ára globálisan azonos (USD), de a bérek országonként eltérnek, teljesen más a megtérülés Budapesten, Stockholmban vagy New Yorkban:")
+    st.subheader(f"🌍 Ugyanaz a fenntartható AI Agent 5 országban ({selected_role})")
+    st.markdown(f"Mivel a **${sustainable_agent_price:,.0f}/hó** fenntartható ár (önköltség + {profit_margin_pct}% profit) globálisan azonos, de a bérek eltérnek, teljesen más a vállalati megtérülés:")
 
     comp_rows = []
     for c_name, c_info in COUNTRIES.items():
         sal = c_info["salaries"][selected_role]
         saved = sal * net_substitution
-        net_roi = saved - customer_price
+        net_roi = saved - sustainable_agent_price
         comp_rows.append({
             "Ország": c_name,
             "Teljes havi bérköltség": f"${sal:,.0f}",
             "Kiváltott munkaerő értéke": f"${saved:,.0f}",
-            "AI Agent havi ára": f"${customer_price:,.0f}",
+            "Fenntartható Agent ár": f"${sustainable_agent_price:,.0f}",
             "Vállalati nettó nyereség (ROI)": f"${net_roi:,.0f}",
-            "ROI szorzó": f"{(saved / customer_price):.1f}x"
+            "ROI szorzó": f"{(saved / sustainable_agent_price):.1f}x"
         })
     st.dataframe(pd.DataFrame(comp_rows), use_container_width=True, hide_index=True)
 
     fig_comp = go.Figure()
     c_names = list(COUNTRIES.keys())
     saved_vals = [COUNTRIES[c]["salaries"][selected_role] * net_substitution for c in c_names]
-    agent_vals = [customer_price for _ in c_names]
+    agent_vals = [sustainable_agent_price for _ in c_names]
 
     fig_comp.add_trace(go.Bar(name='Kiváltott emberi munkabér értéke ($)', x=c_names, y=saved_vals, marker_color='#27ae60'))
-    fig_comp.add_trace(go.Bar(name='AI Agent havi ára ($)', x=c_names, y=agent_vals, marker_color='#e74c3c'))
-    fig_comp.update_layout(barmode='group', height=400, yaxis_title="USD / hó", title="Kiváltott bér vs. Agent költség országonként")
+    fig_comp.add_trace(go.Bar(name='Fenntartható AI Agent ár ($)', x=c_names, y=agent_vals, marker_color='#e74c3c'))
+    fig_comp.update_layout(barmode='group', height=400, yaxis_title="USD / hó", title="Kiváltott bér vs. Fenntartható Agent költség")
     st.plotly_chart(fig_comp, use_container_width=True)
 
 with tab3:
-    st.subheader("🎯 Adatmegbízhatósági térkép: Mi a tény és mi a becslés?")
-    st.markdown("Itt látható minden egyes változó forrása, hibahatára és pontos tudományos indoklása:")
+    st.subheader("🎯 Adatmegbízhatósági térkép: Mire alapozzuk a számokat?")
+    st.markdown("Minden egyes változó forrása, hibahatára és pontos tudományos indoklása teljes terjedelemben:")
 
     reliability_items = [
         ("🟢 1. Nyers futtatási költség (Inference) — Hibahatár: ±15% (Tőzsdei tény)",
@@ -318,8 +293,8 @@ with tab3:
          "**Mire alapozzuk:** A Morningstar és az Epoch AI elemzései szerint egy csúcsmodell betanítása 500M–1B+ dollárba kerül, és az Anthropic infrastruktúra-kiadásainak ~74%-át viszi el. Ez fix tétel: az 1 felhasználóra jutó havi amortizáció attól függ, hány millió fizető ügyfél között oszlik el, mielőtt a modell 12–18 hónap alatt elavul."),
         ("🟡 4. Munkakiváltási arány (15% – 65%) — Hibahatár: ±10–15% pont (Empirikus mérés)",
          "**Mire alapozzuk:** A METR RCT kontrollált kísérletei, az Anthropic Economic Index (több millió munkafolyamat elemzése) és a vállalati GitHub Copilot / Cursor mérések alapján. Kezdő használóknál a hibakeresés miatt lassulás is mérhető, míg rutinos, párhuzamos agent-használatnál a nettó nyereség 35–45% körül tetőzik."),
-        ("🟠 5. Beetetés utáni jövőbeli árazás — Hibahatár: ±25–30% (Piaci forgatókönyv)",
-         "**Mire alapozzuk:** Az Uber (2009–2023), a Netflix (2011–2023) és az AWS (2006–2020) historikus árazási ciklusaira. A befektetői tőkével dotált piacszerzést minden esetben profitrealizálás követi, bár a nyílt forráskódú modellek (Llama, Qwen, DeepSeek) árversenye fékezheti a drágulást.")
+        ("🟣 5. Gyártói elvárt profitráta (+25–30%) — Pénzügyi sztenderd",
+         "**Mire alapozzuk:** Egyetlen tőzsdei vagy intézményi befektetőkkel rendelkező technológiai cég sem működhet tartósan önköltségen. A felhő- és AI-infrastruktúra cégektől elvárt fenntartható nettó üzemi árrés minimum 25–30%, így a komoly vállalatoknak ezzel az árral kell kalkulálniuk.")
     ]
 
     for title, body in reliability_items:
@@ -328,9 +303,7 @@ with tab3:
 
 with tab4:
     st.subheader(f"📉 Vállalati Létszám- és Leépítési Szimulátor ({selected_country})")
-    st.markdown(
-        f"**Aktuális ország-profil:** {country_data['culture_title']} — *{country_data['culture_desc']}*"
-    )
+    st.info(f"**{country_data['culture_title']}:** {country_data['culture_desc']}")
 
     team_size = st.slider("Szimulált vállalati csapat / részleg létszáma (fő):", min_value=10, max_value=1000, value=100, step=10)
 
@@ -359,38 +332,25 @@ with tab4:
         go.Bar(name='Létszámstop / Átképzés', x=['Létszám alakulása (fő)'], y=[attrition_headcount], marker_color='#f39c12'),
         go.Bar(name='Tényleges leépítés (kirúgás)', x=['Létszám alakulása (fő)'], y=[laid_off_headcount], marker_color='#e74c3c'),
     ])
-fig_layoff.update_layout(barmode='stack', height=360, yaxis_title="Munkavállalók száma (fő)")
-st.plotly_chart(fig_layoff, use_container_width=True)
-st.markdown("---")
-st.subheader("⏳ Mikor jön el az átárazás? (Mennyit kell 'kihúzniuk' a munkavállalóknak?)")
-st.markdown(
-"A pénzügyi elemzők (Morningstar, SemiAnalysis, Sequoia) konszenzusa szerint az AI-piac három szakaszra oszlik:\n\n"
-"* 1. Szakasz — Jelenleg (2025 – 2027 közepe): A 'Beetetési ablak'. Az AI-laborok évi több milliárd dollár befektetői tőkét égetnek el, hogy nyomott áron ($20–$200/hó) szoktassák rá a cégeket az agentekre. Ebben az időszakban a legnagyobb a pánik és a leépítési kísértés (főleg az USA-ban).\n"
-"* 2. Szakasz — Fordulópont (2027 vége – 2028): Az 'Átárazási sokk'. A kockázati tőke és a tőzsdei befektetők nyereséget követelnek (mint az Ubernél 2022–2023-ban). Megszűnnek a korlátlan csomagok, és bevezetik a valós, fogyasztásalapú vállalati árazást ($500–$1 200+/agent/hó). A munkavállalóknak tehát nagyjából 12–24 hónapot kell 'kihúzniuk', mire a cégvezetők szembesülnek a valódi számlával!\n"
-"* 3. Szakasz — Kijózanodás és Egyensúly (2029+): Hibrid csapatok. Miután kiderül, hogy az AI agent nem olcsó, és folyamatos mérnöki felügyeletet igényel, a cégek visszavesznek a túlzott automatizációból, és stabilizálódik a hibrid (ember + agent) munkamegosztás."
-)
-st.markdown("### 🌍 Országspecifikus elbocsátási és munkakultúra összehasonlítás")
-culture_table = [
-{
-"Ország / Régió": "🇺🇸 USA",
-"Munkajogi keret": "'At-will' (azonnali, indoklás nélküli felmondás)",
-"Vállalati reakció az AI-ra": "Gyors, látványos leépítések a negyedéves profitcélokért, majd csendes visszavétel (re-hiring), amikor kiderülnek az AI korlátai."
-},
-{
-"Ország / Régió": "🇩🇪 Németország",
-"Munkajogi keret": "Szigorú felmondásvédelem + Üzemi Tanács (Betriebsrat)",
-"Vállalati reakció az AI-ra": "A kirúgás túl drága és lassú; szinte csak létszámstoppal, nyugdíjazással és belső átképzéssel csökkentik a létszámot."
-},
-{
-"Ország / Régió": "🇸🇪 Svédország",
-"Munkajogi keret": "90%+ szakszervezeti arány + Állami átképzési alapok",
-"Vállalati reakció az AI-ra": "Skandináv konszenzus: nem utcára teszik az embereket, hanem magasabb hozzáadott értékű pozíciókba képzik át őket."
-},
-{
-"Ország / Régió": "🇭🇺 Magyarország",
-"Munkajogi keret": "Közepes felmondásvédelem, alacsonyabb bérköltség",
-"Vállalati reakció az AI-ra": "Mivel a magyar bér alacsonyabb, a dráguló AI kevésbé éri meg – főleg a pályakezdő felvételek lassulnak le, tömeges AI-kirúgás ritka."
-}
-]
-st.dataframe(pd.DataFrame(culture_table), use_container_width=True, hide_index=True)
+    fig_layoff.update_layout(barmode='stack', height=360, yaxis_title="Munkavállalók száma (fő)")
+    st.plotly_chart(fig_layoff, use_container_width=True)
 
+    st.markdown("### 🌍 Országspecifikus elbocsátási és munkakultúra összehasonlítás")
+
+    culture_cards = [
+        ("🇺🇸 USA — 'At-Will' azonnali elbocsátás",
+"Munkajogi keret: Azonnali, indoklás nélküli felmondási lehetőség és extrém magas tech-bérek.\n\n"
+"Vállalati reakció: Gyors, látványos leépítések a negyedéves profitcélokért, majd csendes visszavétel (re-hiring), amikor kiderülnek az AI korlátai."),
+("🇩🇪 Németország — Szigorú felmondásvédelem és Üzemi Tanács",
+"Munkajogi keret: Erős munkajog (Kündigungsschutz) és Üzemi Tanács (Betriebsrat).\n\n"
+"Vállalati reakció: A kirúgás túl drága és lassú; szinte csak létszámstoppal, nyugdíjazással és belső átképzéssel csökkentik a létszámot."),
+("🇸🇪 Svédország — Skandináv konszenzus és átképzés",
+"Munkajogi keret: 90% feletti szakszervezeti arány és állami-vállalati átképzési alapok (Trygghetsråden).\n\n"
+"Vállalati reakció: Nem utcára teszik az embereket, hanem magasabb hozzáadott értékű pozíciókba képzik át őket."),
+("🇭🇺 Magyarország — Alacsonyabb bérköltség és árérzékenység",
+"Munkajogi keret: Közepes felmondásvédelem, de a nyugat-európainál jóval alacsonyabb bérköltség.\n\n"
+"Vállalati reakció: Mivel a magyar bér alacsonyabb, a profittal növelt AI-ár kevésbé éri meg – főleg a pályakezdő felvételek lassulnak le, tömeges AI-kirúgás ritka.")
+]
+for c_title, c_text in culture_cards:
+with st.expander(c_title, expanded=True):
+st.markdown(c_text)
