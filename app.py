@@ -422,7 +422,6 @@ with tab5:
     for c_title, c_text in culture_cards:
         with st.expander(c_title, expanded=True):
             st.markdown(c_text)
-
 with tab6:
     st.subheader("🎓 Miért NEM értéktelen a mérnökinformatikus diploma az AI-korszakban? (Üzenet a fiúknak)")
     st.success(
@@ -442,15 +441,17 @@ with tab6:
 
     diploma_arguments = [
         ("1. A '80%-os fal' és a mély hibakeresés (Debugging)", "Az AI 10 másodperc alatt megír 500 sor kódot, de amikor egy éles rendszerben memóriaszivárgás, versenyhelyzet (race condition) vagy adatbázis-holtpont lép fel, az AI gyakran csak körbe-körbe hallucinál. Csak az tudja megtalálni és kijavítani a hibát, aki **tanult operációs rendszereket, hálózatokat, adatbázis-kezelést és algoritmuselméletet**."),
-("2. Rendszerarchitektúra és skálázhatóság (A 'Nagy Kép')", "Egy AI agent kiválóan megír egy-egy függvényt vagy modult, de nem látja át, hogyan fog egy 50 mikroszolgáltatásból álló rendszer 100 000 egyidejű felhasználó alatt viselkedni, hol lesz a szűk keresztmetszet, és hogyan lehet költséghatékonyan üzemeltetni. Ezt a rendszerszemléletet adja a mérnöki képzés."),
-("3. Biztonság, adatvédelem és felelősség (Security & Compliance)", "Az AI által generált kódok statisztikailag gyakrabban tartalmaznak biztonsági réseket (pl. SQL injection, hibás jogosultságkezelés). Egy banknál, egészségügyi cégnél vagy nagyvállalatnál egy diplomás mérnöknek kell aláírnia és felelősséget vállalnia azért, hogy a rendszer biztonságos és auditálható."),
-("4. A matematika és az AI belső működésének ismerete", "Aki csak kész AI-eszközöket nyomkod (promptol), az bármikor lecserélhető. Aki viszont érti a lineáris algebrát, valószínűségszámítást, gépi tanulást (ML) és adatstruktúrákat, az képes saját modelleket finomhangolni, optimalizálni a tokenköltségeket, és felépíteni magát az AI-infrastruktúrát."),
-("5. A 'Vibe Coderek' bukása = A diplomás mérnökök aranykora", "Most rengetegen dobnak össze AI-val tákolt, átláthatatlan ('spaghetti') alkalmazásokat, amiket senki nem ért. 1–2 éven belül ezek a rendszerek összeroppannak a saját súlyuk alatt, és pont a diplomás mérnökinformatikusokat fogják aranyáron megfizetni, hogy rendet tegyenek és újraépítsék őket.")
-]
-for d_title, d_text in diploma_arguments:
-with st.expander(d_title, expanded=True):
-st.markdown(d_text)
-st.info(
-"Útravaló a fiúknak az egyetemre: Ne a programozási nyelvek szintaxisát magoljátok be (azt az AI tényleg tudja), hanem értsétek meg az alapokat: "
-"hogyan működik a memória, a hálózat, az adatbázis, a biztonság és a matematika – és tanuljátok meg irányítani az AI agenteket úgy, mint egy építészmérnök a darukat!"
-)
+        ("2. Rendszerarchitektúra és skálázhatóság (A 'Nagy Kép')", "Egy AI agent kiválóan megír egy-egy függvényt vagy modult, de nem látja át, hogyan fog egy 50 mikroszolgáltatásból álló rendszer 100 000 egyidejű felhasználó alatt viselkedni, hol lesz a szűk keresztmetszet, és hogyan lehet **költséghatékonyan** üzemeltetni. Ezt a rendszerszemléletet adja a mérnöki képzés."),
+        ("3. Biztonság, adatvédelem és felelősség (Security & Compliance)", "Az AI által generált kódok statisztikailag gyakrabban tartalmaznak biztonsági réseket (pl. SQL injection, hibás jogosultságkezelés). Egy banknál, egészségügyi cégnél vagy nagyvállalatnál **egy diplomás mérnöknek kell aláírnia és felelősséget vállalnia** azért, hogy a rendszer biztonságos és auditálható."),
+        ("4. A matematika és az AI belső működésének ismerete", "Aki csak kész AI-eszközöket nyomkod (promptol), az bármikor lecserélhető. Aki viszont érti a **lineáris algebrát, valószínűségszámítást, gépi tanulást (ML) és adatstruktúrákat**, az képes saját modelleket finomhangolni, optimalizálni a tokenköltségeket, és felépíteni magát az AI-infrastruktúrát."),
+        ("5. A 'Vibe Coderek' bukása = A diplomás mérnökök aranykora", "Most rengetegen dobnak össze AI-val tákolt, átláthatatlan ('spaghetti') alkalmazásokat, amiket senki nem ért. 1–2 éven belül ezek a rendszerek összeroppannak a saját súlyuk alatt, és **pont a diplomás mérnökinformatikusokat fogják aranyáron megfizetni**, hogy rendet tegyenek és újraépítsék őket.")
+    ]
+
+    for d_title, d_text in diploma_arguments:
+        with st.expander(d_title, expanded=True):
+            st.markdown(d_text)
+
+    st.info(
+        "**Útravaló a fiúknak az egyetemre:** Ne a programozási nyelvek szintaxisát magoljátok be (azt az AI tényleg tudja), hanem **értsétek meg az alapokat**: "
+        "hogyan működik a memória, a hálózat, az adatbázis, a biztonság és a matematika – és tanuljátok meg **irányítani az AI agenteket** úgy, mint egy építészmérnök a darukat!"
+    )
