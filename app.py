@@ -307,7 +307,7 @@ with tab2:
 
 with tab3:
     st.subheader("🎯 Adatmegbízhatósági térkép: Mi a tény és mi a becslés?")
-    st.markdown("Itt látható minden egyes változó forrása, hibahatára és pontos tudományos indoklása (nem vágja le a szöveget):")
+    st.markdown("Itt látható minden egyes változó forrása, hibahatára és pontos tudományos indoklása:")
 
     reliability_items = [
         ("🟢 1. Nyers futtatási költség (Inference) — Hibahatár: ±15% (Tőzsdei tény)",
@@ -334,7 +334,6 @@ with tab4:
 
     team_size = st.slider("Szimulált vállalati csapat / részleg létszáma (fő):", min_value=10, max_value=1000, value=100, step=10)
 
-    # Gazdasági megtérülés + Ország-specifikus kirúgási kultúra
     wage_ratio_factor = min(1.5, max(0.4, monthly_salary / 5000.0))
     economic_viability = 1.0 if net_company_gain > 0 else 0.25
 
@@ -358,8 +357,8 @@ with tab4:
         go.Bar(name='Megmaradó csapat (AI-t használva)', x=['Létszám alakulása (fő)'], y=[retained_headcount], marker_color='#2c3e50'),
         go.Bar(name='Új AI-szakértői pozíciók', x=['Létszám alakulása (fő)'], y=[new_ai_headcount], marker_color='#27ae60'),
         go.Bar(name='Létszámstop / Átképzés', x=['Létszám alakulása (fő)'], y=[attrition_headcount], marker_color='#f39c12'),
-go.Bar(name='Tényleges leépítés (kirúgás)', x=['Létszám alakulása (fő)'], y=[laid_off_headcount], marker_color='#e74c3c'),
-])
+        go.Bar(name='Tényleges leépítés (kirúgás)', x=['Létszám alakulása (fő)'], y=[laid_off_headcount], marker_color='#e74c3c'),
+    ])
 fig_layoff.update_layout(barmode='stack', height=360, yaxis_title="Munkavállalók száma (fő)")
 st.plotly_chart(fig_layoff, use_container_width=True)
 st.markdown("---")
@@ -393,4 +392,5 @@ culture_table = [
 "Vállalati reakció az AI-ra": "Mivel a magyar bér alacsonyabb, a dráguló AI kevésbé éri meg – főleg a pályakezdő felvételek lassulnak le, tömeges AI-kirúgás ritka."
 }
 ]
-st.dataframe(pd.DataFrame(culture_table), use_container_width=True, hide_index=True
+st.dataframe(pd.DataFrame(culture_table), use_container_width=True, hide_index=True)
+
