@@ -190,12 +190,51 @@ roi_max = (monthly_salary * net_sub_max) - max(0, sustainable_agent_price - pric
 st.title("🤖 AI Agent Valóság-kalkulátor: Fenntartható Üzleti Modell")
 st.markdown(f"**Ország:** `{selected_country}` | **Munkakör:** `{selected_role}` | **Pánikkeltő ígéret:** *{role_data['panic_claim']}*")
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "📊 1. Fenntartható Költség & ROI",
     "🌍 2. Nemzetközi Összehasonlítás",
     "🧩 3. '100 ember vs. 0,45 fő' Ellentmondás",
     "🎯 4. Adatmegbízhatóság & Források",
-    "⚖️ 5. Hóhér vagy Áldozat? (Leépítés)"
+    "⚖️ 5. Hóhér vagy Áldozat? (Leépítés)",
+    "🎓 6. Miért ér aranyatwith tab6:
+    st.subheader("🎓 Miért NEM értéktelen a mérnökinformatikus diploma az AI-korszakban? (Üzenet a fiúknak)")
+    st.success(
+        "**A legfontosabb igazság:** Az AI nem a mérnököket teszi feleslegessé, hanem a *'szintaxis-gépelőket'* (akik csak favágó kódot másolnak StackOverflow-ról). "
+        "Minél több kódot generál az AI, annál nagyobb szükség van olyan mérnökökre, akik értik, **mi történik a motorháztető alatt**."
+    )
+
+    st.markdown("### 📊 Hogyan alakul át egy mérnökinformatikus munkája? (2022 vs. 2027+)")
+    fig_edu = go.Figure(data=[
+        go.Bar(name='2022 (AI előtt)', x=['Szintaxis és favágó kódírás', 'Rendszertervezés és architektúra', 'Hibakeresés, biztonság, auditálás', 'Üzleti probléma megértése'], y=[55, 20, 15, 10], marker_color='#95a5a6'),
+        go.Bar(name='2027+ (AI Agent korszak)', x=['Szintaxis és favágó kódírás', 'Rendszertervezés és architektúra', 'Hibakeresés, biztonság, auditálás', 'Üzleti probléma megértése'], y=[10, 35, 35, 20], marker_color='#2980b9'),
+    ])
+    fig_edu.update_layout(barmode='group', height=380, yaxis_title="Munkaidő megoszlása (%)", title="A mérnöki tudás súlypontjának eltolódása")
+    st.plotly_chart(fig_edu, use_container_width=True)
+
+    st.markdown("### 🛡️ 5 kőkemény érv, amiért a mérnökinfós diploma most értékelődik fel igazán:")
+
+    diploma_arguments = [
+        ("1. A '80%-os fal' és a mély hibakeresés (Debugging)",
+         "Az AI 10 másodperc alatt megír 500 sor kódot, de amikor egy éles rendszerben memóriaszivárgás, versenyhelyzet (race condition) vagy adatbázis-holtpont lép fel, az AI gyakran csak körbe-körbe hallucinál. Csak az tudja megtalálni és kijavítani a hibát, aki **tanult operációs rendszereket, hálózatokat, adatbázis-kezelést és algoritmuselméletet**."),
+        ("2. Rendszerarchitektúra és skálázhatóság (A 'Nagy Kép')",
+         "Egy AI agent kiválóan megír egy-egy függvényt vagy modult, de nem látja át, hogyan fog egy 50 mikroszolgáltatásból álló rendszer 100 000 egyidejű felhasználó alatt viselkedni, hol lesz a szűk keresztmetszet, és hogyan lehet **költséghatékonyan** üzemeltetni. Ezt a rendszerszemléletet adja a mérnöki képzés."),
+        ("3. Biztonság, adatvédelem és felelősség (Security & Compliance)",
+         "Az AI által generált kódok statisztikailag gyakrabban tartalmaznak biztonsági réseket (pl. SQL injection, hibás jogosultságkezelés). Egy banknál, egészségügyi cégnél vagy nagyvállalatnál **egy diplomás mérnöknek kell aláírnia és felelősséget vállalnia** azért, hogy a rendszer biztonságos és auditálható."),
+        ("4. A matematika és az AI belső működésének ismerete",
+         "Aki csak kész AI-eszközöket nyomkod (promptol), az bármikor lecserélhető. Aki viszont érti a **lineáris algebrát, valószínűségszámítást, gépi tanulást (ML) és adatstruktúrákat**, az képes saját modelleket finomhangolni, optimalizálni a tokenköltségeket, és felépíteni magát az AI-infrastruktúrát."),
+        ("5. A 'Vibe Coderek' bukása = A diplomás mérnökök aranykora",
+         "Most rengetegen dobnak össze AI-val tákolt, átláthatatlan ('spaghetti') alkalmazásokat, amiket senki nem ért. 1–2 éven belül ezek a rendszerek összeroppannak a saját súlyuk alatt, és **pont a diplomás mérnökinformatikusokat fogják aranyáron megfizetni**, hogy rendet tegyenek és újraépítsék őket.")
+    ]
+
+    for d_title, d_text in diploma_arguments:
+        with st.expander(d_title, expanded=True):
+            st.markdown(d_text)
+
+    st.info(
+        "**Útravaló a fiúknak az egyetemre:** Ne a programozási nyelvek szintaxisát magoljátok be (azt az AI tényleg tudja), hanem **értsétek meg az alapokat**: "
+        "hogyan működik a memória, a hálózat, az adatbázis, a biztonság és a matematika – és tanuljátok meg **irányítani az AI agenteket** úgy, mint egy építészmérnök a darukat!"
+    )
+ a Mérnökinfós diploma?"
 ])
 
 
@@ -351,7 +390,23 @@ with tab5:
     fig_layoff.update_layout(barmode='stack', height=360, yaxis_title="Munkavállalók száma (fő)")
     st.plotly_chart(fig_layoff, use_container_width=True)
 
-    st.markdown("### 🌍 Országspecifikus elbocsátási és munkakultúra összehasonlítás")
+    st.markdown("---")
+    st.subheader(f"🤔 Miért csak ~{direct_layoff_rate*100:.0f}% a leépítés, ha {net_substitution*100:.0f}% munkaidőt spórolnak meg?")
+    st.markdown("A felszabaduló kapacitást a cégek többsége nem költségcsökkentésre, hanem gyorsabb növekedésre fordítja. Ennek négy fő oka van:")
+
+    why_not_more_layoffs = [
+        ("1. A Jevons-paradoxon (A 'végtelen backlog' törvénye)", "Minden cégnél van egy 2–3 évre előre betelt kívánságlista (backlog) olyan fejlesztésekből és termékekből, amikre eddig azért nem volt keret, mert drága volt a munkaóra. Ha az AI olcsóbbá teszi a munkát, a cég nem elküldi az embereket, hanem végre megvalósítja a félretett projekteket."),
+        ("2. Versenykényszer (Ha leépítesz, a konkurencia lehagy)", "Ha 'A' cég bevezeti az AI-t és kirúgja a csapata felét, ugyanannyit termel, mint eddig. Ha 'B' cég megtartja a csapatát AI mellett, kétszer annyi új terméket dob piacra, és fél év alatt elszívja az ügyfeleket 'A' cég elől."),
+        ("3. Nem lehet 'fél embert' kirúgni (Tudástöredezettség)", "Egy 10 fős csapatban a 45%-os időmegtakarítás papíron 4,5 ember, de a rendszerekhez tartozó üzleti tudás és ügyfélkapcsolat 10 ember fejében van. Ha elküldenek 4 embert, eltűnik a szaktudás 40%-a, amit az AI nem pótol."),
+        ("4. A kirúgás és visszavétel brutális ára", "Európában egy szakember elbocsátása (végkielégítés, felmondási idő) több havi bér, egy új ember felvétele és betanítása pedig 6–9 hónap veszteség. Ezért a cégek először csak létszámstopot vezetnek be, és nem kockáztatnak tömeges kirúgással.")
+    ]
+
+    for w_title, w_text in why_not_more_layoffs:
+        with st.expander(w_title, expanded=True):
+            st.markdown(w_text)
+
+    st.markdown("---")
+    st.subheader("🌍 Országspecifikus elbocsátási és munkakultúra összehasonlítás")
 
     culture_cards = [
         ("🇺🇸 USA — 'At-Will' azonnali elbocsátás", "**Munkajogi keret:** Azonnali, indoklás nélküli felmondási lehetőség és extrém magas tech-bérek. **Vállalati reakció:** Gyors, látványos leépítések a negyedéves profitcélokért, majd csendes visszavétel (re-hiring), amikor kiderülnek az AI korlátai."),
@@ -363,4 +418,43 @@ with tab5:
     for c_title, c_text in culture_cards:
         with st.expander(c_title, expanded=True):
             st.markdown(c_text)
+with tab6:
+    st.subheader("🎓 Miért NEM értéktelen a mérnökinformatikus diploma az AI-korszakban? (Üzenet a fiúknak)")
+    st.success(
+        "**A legfontosabb igazság:** Az AI nem a mérnököket teszi feleslegessé, hanem a *'szintaxis-gépelőket'* (akik csak favágó kódot másolnak StackOverflow-ról). "
+        "Minél több kódot generál az AI, annál nagyobb szükség van olyan mérnökökre, akik értik, **mi történik a motorháztető alatt**."
+    )
+
+    st.markdown("### 📊 Hogyan alakul át egy mérnökinformatikus munkája? (2022 vs. 2027+)")
+    fig_edu = go.Figure(data=[
+        go.Bar(name='2022 (AI előtt)', x=['Szintaxis és favágó kódírás', 'Rendszertervezés és architektúra', 'Hibakeresés, biztonság, auditálás', 'Üzleti probléma megértése'], y=[55, 20, 15, 10], marker_color='#95a5a6'),
+        go.Bar(name='2027+ (AI Agent korszak)', x=['Szintaxis és favágó kódírás', 'Rendszertervezés és architektúra', 'Hibakeresés, biztonság, auditálás', 'Üzleti probléma megértése'], y=[10, 35, 35, 20], marker_color='#2980b9'),
+    ])
+    fig_edu.update_layout(barmode='group', height=380, yaxis_title="Munkaidő megoszlása (%)", title="A mérnöki tudás súlypontjának eltolódása")
+    st.plotly_chart(fig_edu, use_container_width=True)
+
+    st.markdown("### 🛡️ 5 kőkemény érv, amiért a mérnökinfós diploma most értékelődik fel igazán:")
+
+    diploma_arguments = [
+        ("1. A '80%-os fal' és a mély hibakeresés (Debugging)",
+         "Az AI 10 másodperc alatt megír 500 sor kódot, de amikor egy éles rendszerben memóriaszivárgás, versenyhelyzet (race condition) vagy adatbázis-holtpont lép fel, az AI gyakran csak körbe-körbe hallucinál. Csak az tudja megtalálni és kijavítani a hibát, aki **tanult operációs rendszereket, hálózatokat, adatbázis-kezelést és algoritmuselméletet**."),
+        ("2. Rendszerarchitektúra és skálázhatóság (A 'Nagy Kép')",
+         "Egy AI agent kiválóan megír egy-egy függvényt vagy modult, de nem látja át, hogyan fog egy 50 mikroszolgáltatásból álló rendszer 100 000 egyidejű felhasználó alatt viselkedni, hol lesz a szűk keresztmetszet, és hogyan lehet **költséghatékonyan** üzemeltetni. Ezt a rendszerszemléletet adja a mérnöki képzés."),
+        ("3. Biztonság, adatvédelem és felelősség (Security & Compliance)",
+         "Az AI által generált kódok statisztikailag gyakrabban tartalmaznak biztonsági réseket (pl. SQL injection, hibás jogosultságkezelés). Egy banknál, egészségügyi cégnél vagy nagyvállalatnál **egy diplomás mérnöknek kell aláírnia és felelősséget vállalnia** azért, hogy a rendszer biztonságos és auditálható."),
+        ("4. A matematika és az AI belső működésének ismerete",
+         "Aki csak kész AI-eszközöket nyomkod (promptol), az bármikor lecserélhető. Aki viszont érti a **lineáris algebrát, valószínűségszámítást, gépi tanulást (ML) és adatstruktúrákat**, az képes saját modelleket finomhangolni, optimalizálni a tokenköltségeket, és felépíteni magát az AI-infrastruktúrát."),
+        ("5. A 'Vibe Coderek' bukása = A diplomás mérnökök aranykora",
+         "Most rengetegen dobnak össze AI-val tákolt, átláthatatlan ('spaghetti') alkalmazásokat, amiket senki nem ért. 1–2 éven belül ezek a rendszerek összeroppannak a saját súlyuk alatt, és **pont a diplomás mérnökinformatikusokat fogják aranyáron megfizetni**, hogy rendet tegyenek és újraépítsék őket.")
+    ]
+
+    for d_title, d_text in diploma_arguments:
+        with st.expander(d_title, expanded=True):
+            st.markdown(d_text)
+
+    st.info(
+        "**Útravaló a fiúknak az egyetemre:** Ne a programozási nyelvek szintaxisát magoljátok be (azt az AI tényleg tudja), hanem **értsétek meg az alapokat**: "
+        "hogyan működik a memória, a hálózat, az adatbázis, a biztonság és a matematika – és tanuljátok meg **irányítani az AI agenteket** úgy, mint egy építészmérnök a darukat!"
+    )
+
 
